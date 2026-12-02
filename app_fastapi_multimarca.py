@@ -75,6 +75,23 @@ class CartaUpload(BaseModel):
     reemplazar_carta: bool = False
 
 
+class ComponentesUpload(BaseModel):
+    componentes_json: Optional[List[Dict[str, Any]]] = None
+    componentes_csv: Optional[str] = None
+    reemplazar_componentes: bool = False
+
+
+class CubiertoPersonalizadoRequest(BaseModel):
+    codigos_componentes: List[str] = Field(..., min_length=1)
+    nombre_personalizado: str = Field(default="Cubierto Personalizado")
+    cantidad: int = Field(default=1, gt=0)
+
+
+class SalonesUpdate(BaseModel):
+    salones: List[str] = Field(..., min_length=1)
+    reemplazar: bool = False
+
+
 class CotizacionRequest(BaseModel):
     sede_id: str
     nombre_cliente: str
@@ -158,51 +175,56 @@ def seed_demo() -> Dict[str, Any]:
         "san-andres",
         "Sede Urb. San Andrés",
         "Calle San Martín de Porres 154",
-        ["Salón San Martín - SA"],
+        ["Salón San Martín - SA", "Salón Eventos Principal - SA", "Terraza Criolla - SA"],
     )
     mcp_srv.registrar_sede_y_salon(
         "dona-fresia",
         "centro",
         "Sede Centro Histórico",
         "Jr. Independencia 610",
-        ["Salón Doña Fresia", "Salón Sol y Luna"],
+        ["Salón Doña Fresia", "Salón Sol y Luna", "Salón Patio Colonial"],
     )
     mcp_srv.registrar_sede_y_salon(
         "dona-fresia",
         "la-merced",
         "Sede Urb. La Merced",
         "Calle Santa Mariana 146",
-        ["Salón Dama de Cao"],
+        ["Salón Dama de Cao", "Salón Eventos – LM", "Terraza Jardín – LM"],
     )
-    mcp_srv.subir_carta_marca(
-        "dona-fresia",
-        platos_json=[
-            {
-                "codigo_plato": "CUB-001",
-                "nombre_plato": "Cubierto #01 (Pisco Sour; Leche de Tigre Copa de 6 oz.; Cabrito con Arroz, Frijol, Yuca Sancochada; Vaso de Chicha Morada)",
-                "categoria": "Cubierto Corporativo",
-                "precio_unitario": 55.50,
-            },
-            {
-                "codigo_plato": "CUB-002",
-                "nombre_plato": "Cubierto #02 (Pisco Sour; Ocopa; Lechón de Cerdo al Horno con Arroz al Perejil y Puré de Papas; Vaso de Chicha Morada)",
-                "categoria": "Cubierto Corporativo",
-                "precio_unitario": 53.50,
-            },
-            {
-                "codigo_plato": "CUB-003",
-                "nombre_plato": "Cubierto #03 (Pisco Sour; Causita Norteña; Asado de Res con Puré y Arroz; Vaso de Chicha Morada)",
-                "categoria": "Cubierto Corporativo",
-                "precio_unitario": 52.50,
-            },
-            {
-                "codigo_plato": "CUB-010",
-                "nombre_plato": "Cubierto #10 (Pisco Sour; Leche de Tigre; Cerdo Adobado y Cabrito; Vaso de Chicha Morada)",
-                "categoria": "Cubierto Corporativo",
-                "precio_unitario": 67.50,
-            },
-        ],
-    )
+    datos_dir = BASE_DIR / "datos_iniciales"
+    proforma_csv_path = datos_dir / "proforma_cubiertos_dona_fresia.csv"
+    componentes_csv_path = datos_dir / "componentes_cubiertos_dona_fresia.csv"
+    if proforma_csv_path.is_file():
+        mcp_srv.subir_carta_marca(
+            "dona-fresia",
+            carta_csv=proforma_csv_path.read_text(encoding="utf-8-sig"),
+            reemplazar_carta=True,
+        )
+    else:
+        mcp_srv.subir_carta_marca(
+            "dona-fresia",
+            platos_json=[
+                {
+                    "codigo_plato": "CUB-01",
+                    "nombre_plato": "Cubierto #01",
+                    "categoria": "Almuerzos Criollos Corporativos",
+                    "precio_unitario": 52.50,
+                },
+                {
+                    "codigo_plato": "CUB-03",
+                    "nombre_plato": "Cubierto #03",
+                    "categoria": "Almuerzos Criollos Corporativos",
+                    "precio_unitario": 55.50,
+                },
+            ],
+            reemplazar_carta=True,
+        )
+    if componentes_csv_path.is_file():
+        mcp_srv.subir_componentes_marca(
+            "dona-fresia",
+            componentes_csv=componentes_csv_path.read_text(encoding="utf-8-sig"),
+            reemplazar_componentes=True,
+        )
 
     mcp_srv.registrar_marca_restaurante(
         marca_id="la-mar-brava",
@@ -267,8 +289,21 @@ def crear_sede(marca_id: str, payload: SedeCreate) -> Dict[str, Any]:
         raise HTTPException(status_code=404, detail=str(exc))
 
 
+@app.put("/api/marcas/{marca_id}/sedes/{sede_id}/salones", tags=["2. Gestión Multisede"])
+def gestionar_salones(marca_id: str, sede_id: str, payload: SalonesUpdate) -> Dict[str, Any]:
+    try:
+        return mcp_srv.actualizar_salones_sede(
+            marca_id=marca_id,
+            sede_id=sede_id,
+            salones=payload.salones,
+            reemplazar=payload.reemplazar,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
 # ==============================================================================
-# 3. CARGA DE CARTA
+# 3. CARGA DE CARTA Y COMPONENTES PARA CUBIERTOS PERSONALIZADOS
 # ==============================================================================
 @app.post("/api/marcas/{marca_id}/carta/importar", tags=["3. Carga de Carta"])
 def importar_carta(marca_id: str, payload: CartaUpload) -> Dict[str, Any]:
@@ -289,6 +324,51 @@ def ver_carta(marca_id: str, categoria: Optional[str] = None) -> Dict[str, Any]:
         return mcp_srv.listar_carta_marca(marca_id=marca_id, categoria=categoria)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/marcas/{marca_id}/componentes/importar", tags=["3. Carga de Carta"])
+def importar_componentes(marca_id: str, payload: ComponentesUpload) -> Dict[str, Any]:
+    try:
+        return mcp_srv.subir_componentes_marca(
+            marca_id=marca_id,
+            componentes_json=payload.componentes_json,
+            componentes_csv=payload.componentes_csv,
+            reemplazar_componentes=payload.reemplazar_componentes,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/api/marcas/{marca_id}/componentes", tags=["3. Carga de Carta"])
+def ver_componentes(
+    marca_id: str,
+    tiempo_categoria: Optional[str] = None,
+    solo_ninos: bool = False,
+) -> Dict[str, Any]:
+    try:
+        return mcp_srv.listar_componentes_marca(
+            marca_id=marca_id,
+            tiempo_categoria=tiempo_categoria,
+            solo_ninos=solo_ninos,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/marcas/{marca_id}/componentes/calcular", tags=["3. Carga de Carta"])
+def calcular_personalizado(marca_id: str, payload: CubiertoPersonalizadoRequest) -> Dict[str, Any]:
+    try:
+        resp = mcp_srv.calcular_cubierto_personalizado(
+            marca_id=marca_id,
+            codigos_componentes=payload.codigos_componentes,
+            nombre_personalizado=payload.nombre_personalizado,
+            cantidad=payload.cantidad,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    if resp.get("status") == "error":
+        raise HTTPException(status_code=400, detail=resp["mensaje"])
+    return resp
 
 
 # ==============================================================================

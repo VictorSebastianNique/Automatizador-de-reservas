@@ -139,7 +139,7 @@ def ejecutar_demo_multimarca() -> None:
     # 3. FLUJO PARALELO EN LA MISMA FECHA/HORA SIN COLISIONES + 2 PDFs DISTINTOS
     # --------------------------------------------------------------------------
     local_tools = cargar_herramientas_mcp_locales()
-    assert len(local_tools) == 9, f"Se esperaban 9 herramientas MCP, se encontraron {len(local_tools)}."
+    assert len(local_tools) == 12, f"Se esperaban 12 herramientas MCP, se encontraron {len(local_tools)}."
 
     cotizaciones_emitidas = {}
     pdfs_emitidos = {}
@@ -385,6 +385,84 @@ def ejecutar_demo_multimarca() -> None:
         json={"mensaje": "¿Qué sedes tienen disponibles?", "sede_id": "golf", "session_id": "test-rest"},
     )
     assert r_chat.status_code == 200 and r_chat.json()["thread_id"] == "don-carlos-grill:golf:test-rest"
+
+    # --------------------------------------------------------------------------
+    # 7. VALIDACIÓN DE MÚLTIPLES AMBIENTES, CSV PROFORMA + COMPONENTES Y CUBIERTO PERSONALIZADO
+    # --------------------------------------------------------------------------
+    r_seed = client.post("/api/demo/seed")
+    assert r_seed.status_code == 200
+
+    # Agregar ambiente extra a un local existente
+    r_amb = client.put(
+        "/api/marcas/dona-fresia/sedes/san-andres/salones",
+        json={"salones": ["Salón Privado Directorio - SA"], "reemplazar": False},
+    )
+    assert r_amb.status_code == 200
+    assert "Salón Privado Directorio - SA" in r_amb.json()["sede"]["salones"]
+
+    # Verificar carta oficial (12 cubiertos + 11 adicionales = 23) y 22 componentes
+    r_df_carta = client.get("/api/marcas/dona-fresia/carta")
+    assert r_df_carta.status_code == 200 and len(r_df_carta.json()["platos"]) == 23
+
+    r_df_comp = client.get("/api/marcas/dona-fresia/componentes")
+    assert r_df_comp.status_code == 200 and len(r_df_comp.json()["componentes"]) == 22
+
+    # Calcular cubierto personalizado: APE-02 (9.00) + ENT-04 (13.00) + FON-06 (32.00) + BEB-01 (4.50) = 58.50
+    r_calc = client.post(
+        "/api/marcas/dona-fresia/componentes/calcular",
+        json={
+            "codigos_componentes": ["APE-02", "ENT-04", "FON-06", "BEB-01"],
+            "nombre_personalizado": "Cubierto Personalizado Gerencia",
+            "cantidad": 30,
+        },
+    )
+    assert r_calc.status_code == 200
+    cp = r_calc.json()["cubierto_personalizado"]
+    assert cp["precio_unitario"] == 58.50 and cp["importe_total"] == 1755.00
+
+    # Cotización mixta: CUB-03 (75 @ 55.50) + Personalizado (30 @ 58.50) + ADD-07 DJ (1 @ 400.00)
+    r_mix = client.post(
+        "/api/marcas/dona-fresia/cotizaciones",
+        json={
+            "sede_id": "la-merced",
+            "nombre_cliente": "SRA. MARÍA VÁSQUEZ / DEYNER OCAS",
+            "documento_identidad": "20481122334",
+            "telefono_contacto": "973 415 533",
+            "cantidad_comensales": 105,
+            "motivo_evento": "CENA CORPORATIVA CLÍNICA SÁNCHEZ FERRER / SANNA",
+            "notas_especiales": "PLATO BASE DORADO, MÚSICA DE FONDO,\nMESA PRINCIPAL POR DEFINIR\nMICRÓFONO INALÁMBRICO. MESA DE APOYO",
+            "items_solicitados": [
+                {"codigo_plato": "CUB-03", "cantidad": 75},
+                {
+                    "es_personalizado": True,
+                    "nombre_personalizado": "Cubierto Personalizado Gerencia",
+                    "codigos_componentes": ["APE-02", "ENT-04", "FON-06", "BEB-01"],
+                    "cantidad": 30,
+                },
+                {"codigo_plato": "ADD-07", "cantidad": 1},
+            ],
+        },
+    )
+    assert r_mix.status_code == 200
+    cot_mix = r_mix.json()["cotizacion"]
+    assert cot_mix["total_cotizacion"] == round(75 * 55.50 + 30 * 58.50 + 400.00, 2)
+
+    r_res_mix = client.post(
+        "/api/marcas/dona-fresia/reservas",
+        json={
+            "id_cotizacion": cot_mix["id_cotizacion"],
+            "sede_id": "la-merced",
+            "salon": "Salón Eventos – LM",
+            "dia_reserva": "2026-05-08",
+            "hora_inicio": "12:00",
+            "hora_fin": "17:00",
+        },
+    )
+    assert r_res_mix.status_code == 200
+    r_pdf_mix = client.post(f"/api/marcas/dona-fresia/contratos/{cot_mix['id_cotizacion']}/pdf")
+    assert r_pdf_mix.status_code == 200
+    _assert_pdf_valido(r_pdf_mix.json()["archivo_pdf"])
+    print(f"[OK] Cubierto personalizado + predefinido + adicional validado -> PDF: {r_pdf_mix.json()['archivo_pdf']}")
 
     print("[OK] Todos los endpoints FastAPI (marcas, sedes, CSV, cotización, reserva, PDF, chat) pasaron con 0 errores.")
     print("=" * 88)

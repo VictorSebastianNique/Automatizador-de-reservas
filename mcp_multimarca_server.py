@@ -87,6 +87,7 @@ def _empty_store() -> Dict[str, Any]:
         "marcas": {},
         "sedes": {},
         "cartas": {},
+        "componentes": {},
         "cotizaciones": {},
         "reservas": [],
     }
@@ -429,10 +430,13 @@ def _gcal_create_event(
 def _load_store() -> Dict[str, Any]:
     pg_data = _postgres_load()
     if pg_data is not None:
+        pg_data.setdefault("componentes", {})
         return pg_data
 
     if STORE_PATH.exists():
-        return json.loads(STORE_PATH.read_text(encoding="utf-8"))
+        data = json.loads(STORE_PATH.read_text(encoding="utf-8"))
+        data.setdefault("componentes", {})
+        return data
     data = _empty_store()
     STORE_PATH.parent.mkdir(parents=True, exist_ok=True)
     STORE_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -503,6 +507,7 @@ def registrar_marca_restaurante(
     }
     store["sedes"].setdefault(marca_slug, {})
     store["cartas"].setdefault(marca_slug, [])
+    store["componentes"].setdefault(marca_slug, [])
     _save_store(store)
     return {
         "status": "ok",
@@ -541,8 +546,45 @@ def registrar_sede_y_salon(
     return {"status": "ok", "sede": store["sedes"][marca_slug][sede_slug]}
 
 
+def actualizar_salones_sede(
+    marca_id: str,
+    sede_id: str,
+    salones: List[str],
+    reemplazar: bool = False,
+) -> Dict[str, Any]:
+    """Agrega o reemplaza ambientes (salones) de una sede física existente."""
+    store = _load_store()
+    marca_slug = _validar_marca(store, marca_id)["marca_id"]
+    sede_slug = _slugify(sede_id)
+    sede = store["sedes"].get(marca_slug, {}).get(sede_slug)
+    if not sede:
+        raise ValueError(f"Sede '{sede_id}' no encontrada en la marca '{marca_slug}'.")
+    nuevos = [s.strip() for s in salones if s and s.strip()]
+    if not nuevos:
+        raise ValueError("Debe proporcionar al menos un ambiente/salón válido.")
+    if reemplazar:
+        sede["salones"] = list(dict.fromkeys(nuevos))
+    else:
+        actuales = list(sede.get("salones", []))
+        for s in nuevos:
+            if s not in actuales:
+                actuales.append(s)
+        sede["salones"] = actuales
+    _save_store(store)
+    return {"status": "ok", "sede": sede}
+
+
+def _limpiar_componente_curso(valor: Optional[str]) -> Optional[str]:
+    if not valor:
+        return None
+    txt = str(valor).strip()
+    if not txt or txt.lower() in {"no aplica", "n/a", "na", "-", "ninguno", "ninguna"}:
+        return None
+    return txt
+
+
 def _parse_csv_platos(carta_csv: str) -> List[Dict[str, Any]]:
-    raw = carta_csv.strip()
+    raw = carta_csv.lstrip("\ufeff").strip()
     if not raw:
         return []
 
@@ -556,19 +598,47 @@ def _parse_csv_platos(carta_csv: str) -> List[Dict[str, Any]]:
     if has_header:
         reader = csv.DictReader(io.StringIO(raw))
         for row in reader:
-            norm = {k.strip().lower(): (v.strip() if isinstance(v, str) else v) for k, v in row.items() if k}
+            norm = {
+                k.lstrip("\ufeff").strip().lower(): (v.strip() if isinstance(v, str) else v)
+                for k, v in row.items()
+                if k
+            }
             cod = norm.get("codigo_plato") or norm.get("codigo")
             nom = norm.get("nombre_plato") or norm.get("nombre")
             precio = norm.get("precio_unitario") or norm.get("precio")
             if not cod or not nom or precio in (None, ""):
                 continue
+
+            cod_up = str(cod).strip().upper()
+            categoria = str(norm.get("categoria") or "General").strip()
+            aperitivo = _limpiar_componente_curso(norm.get("aperitivo"))
+            entrada = _limpiar_componente_curso(norm.get("entrada"))
+            plato_fondo = _limpiar_componente_curso(norm.get("plato_fondo") or norm.get("fondo"))
+            bebida = _limpiar_componente_curso(norm.get("bebida"))
+            componentes = [c for c in (aperitivo, entrada, plato_fondo, bebida) if c]
+
+            descripcion = str(norm.get("descripcion_completa") or norm.get("descripcion") or "").strip()
+            if not descripcion and componentes:
+                descripcion = " | ".join(componentes)
+
+            es_adicional = ("adicional" in categoria.lower()) or cod_up.startswith("ADD-")
             items.append(
                 {
-                    "codigo_plato": str(cod).strip().upper(),
+                    "codigo_plato": cod_up,
                     "nombre_plato": str(nom).strip(),
-                    "categoria": str(norm.get("categoria") or "General").strip(),
+                    "categoria": categoria,
                     "precio_unitario": round(float(precio), 2),
-                    "descripcion": str(norm.get("descripcion") or "").strip(),
+                    "descripcion": descripcion,
+                    "unidad": str(norm.get("unidad") or "Persona").strip(),
+                    "incluye_igv": str(norm.get("incluye_igv", "si")).strip().lower()
+                    in {"true", "1", "si", "sí", "yes"},
+                    "notas": str(norm.get("notas") or "").strip(),
+                    "aperitivo": aperitivo or "",
+                    "entrada": entrada or "",
+                    "plato_fondo": plato_fondo or "",
+                    "bebida": bebida or "",
+                    "componentes": componentes,
+                    "es_servicio_adicional": es_adicional,
                     "disponible": str(norm.get("disponible", "true")).strip().lower()
                     in {"true", "1", "si", "sí", "yes"},
                 }
@@ -578,13 +648,20 @@ def _parse_csv_platos(carta_csv: str) -> List[Dict[str, Any]]:
         for parts in reader_rows:
             if len(parts) < 4:
                 continue
+            cod_up = parts[0].strip().upper()
+            cat = parts[2].strip() or "General"
             items.append(
                 {
-                    "codigo_plato": parts[0].strip().upper(),
+                    "codigo_plato": cod_up,
                     "nombre_plato": parts[1].strip(),
-                    "categoria": parts[2].strip() or "General",
+                    "categoria": cat,
                     "precio_unitario": round(float(parts[3].strip()), 2),
                     "descripcion": parts[4].strip() if len(parts) > 4 else "",
+                    "unidad": "Persona",
+                    "incluye_igv": True,
+                    "notas": "",
+                    "componentes": [],
+                    "es_servicio_adicional": ("adicional" in cat.lower()) or cod_up.startswith("ADD-"),
                     "disponible": (
                         parts[5].strip().lower() in {"true", "1", "si", "sí", "yes"}
                         if len(parts) > 5
@@ -593,6 +670,199 @@ def _parse_csv_platos(carta_csv: str) -> List[Dict[str, Any]]:
                 }
             )
     return items
+
+
+def _orden_tiempo_categoria(tiempo: str) -> int:
+    t = tiempo.strip().lower()
+    if "aperitivo" in t or "coctel" in t or "cóctel" in t:
+        return 0
+    if "entrada" in t:
+        return 1
+    if "fondo" in t or "plato" in t:
+        return 2
+    if "postre" in t:
+        return 3
+    if "bebida" in t:
+        return 4
+    return 5
+
+
+def _parse_csv_componentes(componentes_csv: str) -> List[Dict[str, Any]]:
+    raw = componentes_csv.lstrip("\ufeff").strip()
+    if not raw:
+        return []
+    reader = csv.DictReader(io.StringIO(raw))
+    items: List[Dict[str, Any]] = []
+    for row in reader:
+        norm = {
+            k.lstrip("\ufeff").strip().lower(): (v.strip() if isinstance(v, str) else v)
+            for k, v in row.items()
+            if k
+        }
+        cod = norm.get("codigo") or norm.get("codigo_componente")
+        tiempo = norm.get("tiempo_categoria") or norm.get("categoria") or norm.get("tiempo") or "General"
+        nom = norm.get("nombre") or norm.get("nombre_componente")
+        precio = norm.get("precio_unitario") or norm.get("precio")
+        if not cod or not nom or precio in (None, ""):
+            continue
+        items.append(
+            {
+                "codigo": str(cod).strip().upper(),
+                "tiempo_categoria": str(tiempo).strip(),
+                "nombre": str(nom).strip(),
+                "moneda": str(norm.get("moneda") or "PEN").strip(),
+                "precio_unitario": round(float(precio), 2),
+                "incluye_igv": str(norm.get("incluye_igv", "si")).strip().lower()
+                in {"true", "1", "si", "sí", "yes"},
+                "aplica_ninos": str(norm.get("aplica_ninos", "si")).strip().lower()
+                in {"true", "1", "si", "sí", "yes"},
+                "disponible": str(norm.get("disponible", "true")).strip().lower()
+                in {"true", "1", "si", "sí", "yes"},
+            }
+        )
+    return items
+
+
+@mcp.tool()
+def subir_componentes_marca(
+    marca_id: str,
+    componentes_json: Optional[List[Dict[str, Any]]] = None,
+    componentes_csv: Optional[str] = None,
+    reemplazar_componentes: bool = False,
+) -> Dict[str, Any]:
+    """
+    Carga el catálogo de componentes individuales por tiempo de servicio
+    (Aperitivo, Entrada, Plato de Fondo, Bebida) para armar cubiertos personalizados.
+    Columnas CSV esperadas: Codigo,Tiempo_Categoria,Nombre,Moneda,Precio_Unitario,Incluye_IGV,Aplica_Ninos
+    """
+    store = _load_store()
+    marca_slug = _validar_marca(store, marca_id)["marca_id"]
+
+    nuevos: List[Dict[str, Any]] = []
+    if componentes_csv:
+        nuevos.extend(_parse_csv_componentes(componentes_csv))
+    if componentes_json:
+        for c_item in componentes_json:
+            cod = c_item.get("codigo") or c_item.get("codigo_componente")
+            nom = c_item.get("nombre") or c_item.get("nombre_componente")
+            precio = c_item.get("precio_unitario") if "precio_unitario" in c_item else c_item.get("precio")
+            if not cod or not nom or precio is None:
+                continue
+            nuevos.append(
+                {
+                    "codigo": str(cod).strip().upper(),
+                    "tiempo_categoria": str(c_item.get("tiempo_categoria", "General")).strip(),
+                    "nombre": str(nom).strip(),
+                    "moneda": str(c_item.get("moneda", "PEN")).strip(),
+                    "precio_unitario": round(float(precio), 2),
+                    "incluye_igv": bool(c_item.get("incluye_igv", True)),
+                    "aplica_ninos": bool(c_item.get("aplica_ninos", True)),
+                    "disponible": bool(c_item.get("disponible", True)),
+                }
+            )
+
+    actuales = [] if reemplazar_componentes else list(store["componentes"].get(marca_slug, []))
+    por_codigo = {c["codigo"]: c for c in actuales}
+    for item in nuevos:
+        por_codigo[item["codigo"]] = item
+
+    ordenados = sorted(por_codigo.values(), key=lambda x: (_orden_tiempo_categoria(x["tiempo_categoria"]), x["codigo"]))
+    store["componentes"][marca_slug] = ordenados
+    _save_store(store)
+    return {
+        "status": "ok",
+        "marca_id": marca_slug,
+        "componentes_cargados": len(nuevos),
+        "total_componentes": len(ordenados),
+    }
+
+
+@mcp.tool()
+def listar_componentes_marca(
+    marca_id: str,
+    tiempo_categoria: Optional[str] = None,
+    solo_ninos: bool = False,
+) -> Dict[str, Any]:
+    """Lista los componentes individuales disponibles para personalizar cubiertos en `marca_id`."""
+    store = _load_store()
+    marca_slug = _validar_marca(store, marca_id)["marca_id"]
+    comps = [c for c in store["componentes"].get(marca_slug, []) if c.get("disponible", True)]
+    if tiempo_categoria:
+        comps = [c for c in comps if c["tiempo_categoria"].lower() == tiempo_categoria.strip().lower()]
+    if solo_ninos:
+        comps = [c for c in comps if c.get("aplica_ninos", False)]
+
+    por_tiempo: Dict[str, List[Dict[str, Any]]] = {}
+    for c_item in comps:
+        por_tiempo.setdefault(c_item["tiempo_categoria"], []).append(c_item)
+    return {
+        "status": "ok",
+        "marca_id": marca_slug,
+        "componentes": comps,
+        "por_tiempo": por_tiempo,
+    }
+
+
+@mcp.tool()
+def calcular_cubierto_personalizado(
+    marca_id: str,
+    codigos_componentes: List[str],
+    nombre_personalizado: str = "Cubierto Personalizado",
+    cantidad: int = 1,
+) -> Dict[str, Any]:
+    """
+    Calcula el precio final de un cubierto armado a medida seleccionando componentes
+    individuales (Aperitivo, Entrada, Plato de Fondo, Bebida) de la marca.
+    """
+    store = _load_store()
+    marca = _validar_marca(store, marca_id)
+    marca_slug = marca["marca_id"]
+    comp_idx = {c["codigo"]: c for c in store["componentes"].get(marca_slug, []) if c.get("disponible", True)}
+    if not comp_idx:
+        return {"status": "error", "mensaje": f"La marca '{marca_slug}' aún no tiene componentes cargados."}
+    if not codigos_componentes:
+        return {"status": "error", "mensaje": "Debe seleccionar al menos un componente para el cubierto."}
+    if int(cantidad) <= 0:
+        return {"status": "error", "mensaje": "La cantidad debe ser mayor a cero."}
+
+    seleccionados: List[Dict[str, Any]] = []
+    for raw_cod in codigos_componentes:
+        cod = str(raw_cod).strip().upper()
+        if not cod:
+            continue
+        if cod not in comp_idx:
+            return {"status": "error", "mensaje": f"Componente '{cod}' no existe en la marca '{marca_slug}'."}
+        seleccionados.append(comp_idx[cod])
+
+    if not seleccionados:
+        return {"status": "error", "mensaje": "No se encontraron códigos de componentes válidos."}
+
+    seleccionados.sort(key=lambda x: (_orden_tiempo_categoria(x["tiempo_categoria"]), x["codigo"]))
+    precio_unitario = round(sum(float(x["precio_unitario"]) for x in seleccionados), 2)
+    importe_total = round(precio_unitario * int(cantidad), 2)
+    igv_rate = float(marca.get("igv_porcentaje", 0.18))
+    subtotal_sin_igv = round(importe_total / (1.0 + igv_rate), 2)
+    igv_monto = round(importe_total - subtotal_sin_igv, 2)
+    nombres_comp = [x["nombre"] for x in seleccionados]
+
+    return {
+        "status": "ok",
+        "marca_id": marca_slug,
+        "moneda": marca["moneda"],
+        "cubierto_personalizado": {
+            "nombre_personalizado": nombre_personalizado.strip() or "Cubierto Personalizado",
+            "codigos_componentes": [x["codigo"] for x in seleccionados],
+            "detalle_componentes": seleccionados,
+            "componentes": nombres_comp,
+            "descripcion": " | ".join(f"{x['tiempo_categoria']}: {x['nombre']}" for x in seleccionados),
+            "precio_unitario": precio_unitario,
+            "cantidad": int(cantidad),
+            "subtotal_sin_igv": subtotal_sin_igv,
+            "igv_monto": igv_monto,
+            "importe_total": importe_total,
+            "aplica_ninos": all(x.get("aplica_ninos", False) for x in seleccionados),
+        },
+    }
 
 
 @mcp.tool()
@@ -656,6 +926,7 @@ def listar_marcas_y_sedes() -> Dict[str, Any]:
                 **mdata,
                 "sedes": list(store["sedes"].get(mid, {}).values()),
                 "total_platos": len(store["cartas"].get(mid, [])),
+                "total_componentes": len(store["componentes"].get(mid, [])),
             }
         )
     return {"status": "ok", "marcas": resumen}
@@ -718,24 +989,68 @@ def generar_cotizacion_multimarca(
         return {"status": "error", "mensaje": f"La sede '{sede_id}' no existe para la marca '{marca_slug}'."}
 
     carta_idx = {p["codigo_plato"]: p for p in store["cartas"].get(marca_slug, []) if p.get("disponible", True)}
-    if not carta_idx:
-        return {"status": "error", "mensaje": f"La marca '{marca_slug}' aún no tiene platos en su carta."}
+    comp_idx = {c["codigo"]: c for c in store["componentes"].get(marca_slug, []) if c.get("disponible", True)}
+    if not carta_idx and not comp_idx:
+        return {"status": "error", "mensaje": f"La marca '{marca_slug}' aún no tiene platos ni componentes en su carta."}
 
     if not items_solicitados:
-        return {"status": "error", "mensaje": "Debe especificar al menos un plato en `items_solicitados`."}
+        return {"status": "error", "mensaje": "Debe especificar al menos un plato o cubierto en `items_solicitados`."}
 
     detalle = []
     total_con_igv = 0.0
+    custom_counter = 0
     for req in items_solicitados:
-        cod = str(req["codigo_plato"]).strip().upper()
-        cant = int(req["cantidad"])
+        cant = int(req.get("cantidad", 0))
         if cant <= 0:
-            return {"status": "error", "mensaje": f"La cantidad para '{cod}' debe ser mayor a cero."}
+            return {"status": "error", "mensaje": "La cantidad de cada ítem debe ser mayor a cero."}
+
+        es_personalizado = bool(req.get("es_personalizado")) or bool(req.get("codigos_componentes"))
+        if es_personalizado:
+            codigos_comp = req.get("codigos_componentes") or []
+            if not codigos_comp:
+                return {"status": "error", "mensaje": "Un cubierto personalizado requiere `codigos_componentes`."}
+            seleccionados: List[Dict[str, Any]] = []
+            for raw_c in codigos_comp:
+                c_up = str(raw_c).strip().upper()
+                if not c_up:
+                    continue
+                if c_up not in comp_idx:
+                    return {
+                        "status": "error",
+                        "mensaje": f"El componente '{c_up}' no existe en el desglose de '{marca_slug}'.",
+                    }
+                seleccionados.append(comp_idx[c_up])
+            if not seleccionados:
+                return {"status": "error", "mensaje": "Seleccione al menos un componente válido."}
+            seleccionados.sort(key=lambda x: (_orden_tiempo_categoria(x["tiempo_categoria"]), x["codigo"]))
+            custom_counter += 1
+            precio_unit = round(sum(float(x["precio_unitario"]) for x in seleccionados), 2)
+            importe = round(precio_unit * cant, 2)
+            total_con_igv += importe
+            nombres_comp = [x["nombre"] for x in seleccionados]
+            nombre_pers = str(req.get("nombre_personalizado") or f"Cubierto Personalizado #{custom_counter:02d}").strip()
+            detalle.append(
+                {
+                    "codigo_plato": f"PERS-{custom_counter:02d}",
+                    "nombre_plato": nombre_pers,
+                    "cantidad": cant,
+                    "precio_unitario": precio_unit,
+                    "importe": importe,
+                    "componentes": nombres_comp,
+                    "codigos_componentes": [x["codigo"] for x in seleccionados],
+                    "es_personalizado": True,
+                    "es_servicio_adicional": False,
+                }
+            )
+            continue
+
+        cod = str(req.get("codigo_plato", "")).strip().upper()
         if cod not in carta_idx:
             return {"status": "error", "mensaje": f"El código '{cod}' no existe en la carta de '{marca_slug}'."}
         plato = carta_idx[cod]
         importe = round(plato["precio_unitario"] * cant, 2)
         total_con_igv += importe
+        es_adic = bool(plato.get("es_servicio_adicional")) or ("adicional" in str(plato.get("categoria", "")).lower()) or cod.startswith("ADD-")
         detalle.append(
             {
                 "codigo_plato": cod,
@@ -743,6 +1058,9 @@ def generar_cotizacion_multimarca(
                 "cantidad": cant,
                 "precio_unitario": plato["precio_unitario"],
                 "importe": importe,
+                "componentes": list(plato.get("componentes", [])),
+                "es_personalizado": False,
+                "es_servicio_adicional": es_adic,
             }
         )
 
@@ -1019,11 +1337,20 @@ def _simbolo_moneda(moneda: str) -> str:
 
 
 def _etiqueta_corta_liquidacion(item: Dict[str, Any], idx: int) -> str:
-    """Formatea la etiqueta del ítem para LIQUIDACIÓN (ej. 'CUB N°1', 'CUB N°3', 'MAR-01')."""
+    """Formatea la etiqueta del ítem para LIQUIDACIÓN (ej. 'CUB N°1', 'CUB PERS N°1', 'DJ')."""
     cod = str(item.get("codigo_plato", "")).strip().upper()
+    if item.get("es_servicio_adicional") or cod.startswith("ADD-"):
+        return str(item.get("nombre_plato", cod)).strip().upper()
+    if item.get("es_personalizado") or cod.startswith("PERS-"):
+        m_p = re.match(r"^PERS[-_\s]?0*(\d+)$", cod)
+        return f"CUB PERS N°{int(m_p.group(1))}" if m_p else "CUB PERS"
     m = re.match(r"^CUB[-_\s]?0*(\d+)$", cod)
     if m:
         return f"CUB N°{int(m.group(1))}"
+    if cod == "CUB-VEG":
+        return "CUB VEGETARIANO"
+    if cod == "CUB-NIN":
+        return "CUB NIÑOS"
     return cod or f"ALT N°{idx}"
 
 
@@ -1300,30 +1627,46 @@ def emitir_pdf_contrato_multimarca(
     c.setLineWidth(1.6)
     c.line(left_x, divider_y, right_x, divider_y)
 
-    # 3. SECCIÓN ALTERNATIVA + VIÑETAS EN NEGRITA
+    # 3. SECCIÓN ALTERNATIVA + VIÑETAS EN NEGRITA (separa cubiertos/menú de servicios adicionales)
+    items_menu = [
+        it for it in cot["detalle_items"]
+        if not (it.get("es_servicio_adicional") or str(it.get("codigo_plato", "")).upper().startswith("ADD-"))
+    ]
+    items_adicionales = [
+        it for it in cot["detalle_items"]
+        if (it.get("es_servicio_adicional") or str(it.get("codigo_plato", "")).upper().startswith("ADD-"))
+    ]
+
     cursor_y = divider_y - 20
-    alt_parts = [f"N° {i:02d} ({it['cantidad']})" for i, it in enumerate(cot["detalle_items"], start=1)]
-    alt_heading = f"ALTERNATIVA {' – '.join(alt_parts)}:"
-    _draw_underlined_heading(alt_heading, left_x, cursor_y, fonts["bold"], 13.5, lw=1.1)
+    if items_menu:
+        alt_parts = []
+        for i, it in enumerate(items_menu, start=1):
+            if it.get("es_personalizado") or str(it.get("codigo_plato", "")).upper().startswith("PERS-"):
+                alt_parts.append(f"PERS. N° {i:02d} ({it['cantidad']})")
+            else:
+                alt_parts.append(f"N° {i:02d} ({it['cantidad']})")
+        alt_heading = f"ALTERNATIVA {' – '.join(alt_parts)}:"
+        _draw_underlined_heading(alt_heading, left_x, cursor_y, fonts["bold"], 13.5, lw=1.1)
 
-    bullets = _extraer_bullets_menu(cot["detalle_items"])
-    bullet_font_size = 13.5 if len(bullets) <= 7 else 11.5
-    bullet_step = 22.0 if len(bullets) <= 6 else (18.0 if len(bullets) <= 9 else 15.5)
-    cursor_y -= 24
+        bullets = _extraer_bullets_menu(items_menu)
+        compact_layout = (len(bullets) + len(cot["detalle_items"])) >= 9
+        bullet_font_size = 13.5 if (len(bullets) <= 7 and not compact_layout) else (12.0 if len(bullets) <= 9 else 10.5)
+        bullet_step = 19.0 if compact_layout else (21.5 if len(bullets) <= 6 else 17.5)
+        cursor_y -= 21 if compact_layout else 23
 
-    for b_text in bullets:
-        wrapped = _wrap_text_to_width(b_text, fonts["bold"], bullet_font_size, right_x - (left_x + 42))
-        for line_i, line_txt in enumerate(wrapped):
-            if cursor_y < 150:
-                c.showPage()
-                cursor_y = page_h - 42
-            c.setFillColor(colors.black)
-            if line_i == 0:
-                c.setFont(fonts["bold"], bullet_font_size + 1)
-                c.drawString(left_x + 20, cursor_y, "•")
-            c.setFont(fonts["bold"], bullet_font_size)
-            c.drawString(left_x + 36, cursor_y, line_txt)
-            cursor_y -= bullet_step
+        for b_text in bullets:
+            wrapped = _wrap_text_to_width(b_text, fonts["bold"], bullet_font_size, right_x - (left_x + 42))
+            for line_i, line_txt in enumerate(wrapped):
+                if cursor_y < 145:
+                    c.showPage()
+                    cursor_y = page_h - 42
+                c.setFillColor(colors.black)
+                if line_i == 0:
+                    c.setFont(fonts["bold"], bullet_font_size + 1)
+                    c.drawString(left_x + 20, cursor_y, "•")
+                c.setFont(fonts["bold"], bullet_font_size)
+                c.drawString(left_x + 36, cursor_y, line_txt)
+                cursor_y -= bullet_step
 
     # 4. SECCIÓN LIQUIDACIÓN CON GUÍAS DE PUNTOS ALINEADAS
     cursor_y -= 6
@@ -1335,8 +1678,8 @@ def emitir_pdf_contrato_multimarca(
     cursor_y -= 22
 
     sym = _simbolo_moneda(cot.get("moneda", "PEN (S/)"))
-    liq_font_size = 13.0
-    liq_step = 21.0
+    liq_font_size = 13.0 if len(cot["detalle_items"]) <= 3 else 11.5
+    liq_step = 19.0 if len(cot["detalle_items"]) <= 3 else 16.0
     amount_x = 526.0
     dot_w = pdfmetrics.stringWidth(".", fonts["regular"], liq_font_size)
 
@@ -1362,7 +1705,7 @@ def emitir_pdf_contrato_multimarca(
         cursor_y -= liq_step
 
     _draw_dotted_row("TOTAL", f"{sym}{cot['total_cotizacion']:,.2f}", cursor_y, bold_row=False)
-    cursor_y -= 34
+    cursor_y -= 24
 
     # 5. SECCIÓN DETALLES
     if cursor_y < 76:
@@ -1370,7 +1713,7 @@ def emitir_pdf_contrato_multimarca(
         cursor_y = page_h - 42
 
     _draw_underlined_heading("DETALLES:", left_x, cursor_y, fonts["bold"], 13.5, lw=1.1)
-    cursor_y -= 22
+    cursor_y -= 19
 
     notas_raw = (cot.get("notas_especiales") or "").strip()
     if notas_raw:
@@ -1381,12 +1724,15 @@ def emitir_pdf_contrato_multimarca(
             f"ADELANTO ({int(round(cot['porcentaje_adelanto'] * 100))}%): {sym}{cot['monto_adelanto']:,.2f} — SALDO ({plazo_horas_adelanto}H ANTES): {sym}{cot['saldo_pendiente']:,.2f}",
             f"CUENTA DE PAGO: {marca['cuenta_bancaria_default'].upper()}",
         ]
+    if items_adicionales:
+        adic_resumen = ", ".join(f"{it['cantidad']}x {it['nombre_plato'].upper()}" for it in items_adicionales)
+        raw_lines.append(f"SERVICIOS ADICIONALES: {adic_resumen}")
 
-    det_font_size = 13.0
-    det_step = 20.5
+    det_font_size = 12.5 if len(raw_lines) <= 4 else 11.5
+    det_step = 17.5 if len(raw_lines) <= 4 else 15.0
     for rline in raw_lines:
         for wline in _wrap_text_to_width(rline, fonts["regular"], det_font_size, right_x - left_x):
-            if cursor_y < 40:
+            if cursor_y < 32:
                 c.showPage()
                 cursor_y = page_h - 42
             c.setFillColor(colors.black)

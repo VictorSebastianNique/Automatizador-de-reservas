@@ -158,8 +158,10 @@ CHAT_PROMPT_SUBAGENTE_COTIZADOR_MULTI = ChatPromptTemplate.from_messages([
     (
         "system",
         "Eres el Subagente Cotizador Multimarca (`agente_cotizador_multimarca`) para la marca `{marca_id}` ({nombre_comercial}). "
-        "Consulta exclusivamente la carta activa de `{marca_id}` (`listar_carta_marca`) y genera cotizaciones formales "
-        "(`generar_cotizacion_multimarca`) respetando la sede, moneda ({moneda}), IGV y porcentaje de adelanto propios de la marca. "
+        "Consulta exclusivamente la carta activa (`listar_carta_marca`) y el desglose de componentes (`listar_componentes_marca`) de `{marca_id}`. "
+        "Si el cliente desea un cubierto a medida, calcula su precio exacto con `calcular_cubierto_personalizado`. "
+        "Genera cotizaciones formales (`generar_cotizacion_multimarca`) combinando cubiertos predefinidos, cubiertos personalizados y servicios adicionales, "
+        "respetando la sede, moneda ({moneda}), IGV y porcentaje de adelanto propios de la marca. "
         "Devuelve siempre el `id_cotizacion`, el desglose de ítems, subtotal, IGV, total y adelanto.",
     ),
     MessagesPlaceholder(variable_name="messages", optional=True),
@@ -193,8 +195,11 @@ def cargar_herramientas_mcp_locales() -> List[Any]:
         mcp_srv.registrar_marca_restaurante,
         mcp_srv.registrar_sede_y_salon,
         mcp_srv.subir_carta_marca,
+        mcp_srv.subir_componentes_marca,
         mcp_srv.listar_marcas_y_sedes,
         mcp_srv.listar_carta_marca,
+        mcp_srv.listar_componentes_marca,
+        mcp_srv.calcular_cubierto_personalizado,
         mcp_srv.generar_cotizacion_multimarca,
         mcp_srv.verificar_disponibilidad_multisede,
         mcp_srv.registrar_reserva_multimarca,
@@ -271,18 +276,29 @@ def construir_subagentes_multimarca(
             "system_prompt": CHAT_PROMPT_SUBAGENTE_CARTA.format(**ctx),
             "tools": [
                 tools_by_name[n]
-                for n in ("registrar_marca_restaurante", "registrar_sede_y_salon", "subir_carta_marca", "listar_marcas_y_sedes")
+                for n in (
+                    "registrar_marca_restaurante",
+                    "registrar_sede_y_salon",
+                    "subir_carta_marca",
+                    "subir_componentes_marca",
+                    "listar_marcas_y_sedes",
+                )
                 if n in tools_by_name
             ],
         },
         {
             "name": "agente_cotizador_multimarca",
-            "description": "Consulta la carta de la marca activa y genera el `id_cotizacion`.",
+            "description": "Consulta la carta/componentes, calcula cubiertos personalizados y genera el `id_cotizacion`.",
             "mode": "isolated",
             "system_prompt": CHAT_PROMPT_SUBAGENTE_COTIZADOR_MULTI.format(**ctx),
             "tools": [
                 tools_by_name[n]
-                for n in ("listar_carta_marca", "generar_cotizacion_multimarca")
+                for n in (
+                    "listar_carta_marca",
+                    "listar_componentes_marca",
+                    "calcular_cubierto_personalizado",
+                    "generar_cotizacion_multimarca",
+                )
                 if n in tools_by_name
             ],
         },

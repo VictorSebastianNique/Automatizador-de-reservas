@@ -1,0 +1,23 @@
+Codigo,Tiempo_Categoria,Nombre,Moneda,Precio_Unitario,Incluye_IGV,Aplica_Ninos
+APE-01,Aperitivo,Pisco sour,PEN,8.00,Si,No
+APE-02,Aperitivo,Coctel de algarrobina,PEN,9.00,Si,No
+APE-03,Aperitivo,Mocktail de fruta de estación,PEN,6.00,Si,Si
+ENT-01,Entrada,Crema de zapallo,PEN,9.50,Si,Si
+ENT-02,Entrada,Leche de tigre copa de 6oz,PEN,11.00,Si,No
+ENT-03,Entrada,Causita de pollo en salsa golf,PEN,13.00,Si,Si
+ENT-04,Entrada,Ocopa,PEN,13.00,Si,Si
+ENT-05,Entrada,Humita de sal con ají de gallina,PEN,14.00,Si,Si
+ENT-06,Entrada,Papa a la huancaína,PEN,16.00,Si,Si
+ENT-07,Entrada,Mollejita guisada con yuca sancochada,PEN,19.00,Si,No
+ENT-08,Entrada,Sangrecita con yuca y zarza criolla,PEN,20.00,Si,No
+ENT-09,Entrada,Causita en salsa acevichada,PEN,20.00,Si,No
+ENT-10,Entrada,Carne de cerdo adobada con ají de huevos,PEN,23.00,Si,No
+FON-01,Plato de Fondo,Fetuccini salteados con verduras y champiñones,PEN,22.00,Si,Si
+FON-02,Plato de Fondo,Milanesa de pollo 150 g con arroz y papas fritas,PEN,25.50,Si,Si
+FON-03,Plato de Fondo,Asado de res con arroz y puré de papas,PEN,27.00,Si,Si
+FON-04,Plato de Fondo,Lechón de cerdo al horno con arroz al perejil y puré de papas,PEN,28.00,Si,Si
+FON-05,Plato de Fondo,"Pava estofada con arroz, frijol y papa sancochada",PEN,30.00,Si,Si
+FON-06,Plato de Fondo,"Cabrito con arroz, frijol y yuca sancochada",PEN,32.00,Si,Si
+FON-07,Plato de Fondo,"Pato estofado con arroz, frijol y papa sancochada",PEN,32.00,Si,Si
+BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si
+BEB-02,Bebida,Vaso de limonada,PEN,4.50,Si,Si

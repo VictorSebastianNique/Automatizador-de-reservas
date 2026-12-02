@@ -40,7 +40,6 @@
       margin: 0;
       font-size: 20px;
       color: var(--brand-primary);
-      transition: color 0.2s ease;
     }
     .brand-header p {
       margin: 2px 0 0 0;
@@ -74,16 +73,19 @@
       border-radius: 6px;
       background: #FFFFFF;
       color: var(--text);
+      width: 100%;
     }
+    input[type="checkbox"] { width: auto; }
+    .brand-switcher select { width: auto; }
     button, a.btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 6px;
       border: none;
       cursor: pointer;
@@ -93,17 +95,23 @@
       transition: opacity 0.15s ease, background 0.2s ease;
     }
     button:hover, a.btn:hover { opacity: 0.92; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.accent { background: var(--brand-accent); }
     button.secondary, a.btn.secondary {
       background: #FFFFFF;
       color: var(--text);
       border: 1px solid var(--border);
     }
+    button.danger-ghost {
+      background: transparent;
+      color: var(--err);
+      padding: 4px 8px;
+      font-size: 12px;
+      border: 1px solid #FECACA;
+    }
     .container {
-      max-width: 1160px;
-      margin: 24px auto;
-      padding: 0 20px 48px;
+      max-width: 1220px;
+      margin: 22px auto;
+      padding: 0 20px 56px;
     }
     .tabs {
       display: flex;
@@ -128,13 +136,20 @@
     .panel.active { display: block; }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 18px;
+      align-items: start;
     }
     .grid-2-tight {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+    }
+    .grid-3-tight {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 8px;
+      align-items: end;
     }
     .card {
       background: var(--surface);
@@ -144,49 +159,82 @@
     }
     .card h2 {
       margin: 0 0 12px 0;
-      font-size: 16px;
+      font-size: 15.5px;
       color: var(--brand-primary);
     }
+    .sub-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+    .sub-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 13.5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .field {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
     .field label {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
-      margin-top: 8px;
+      font-size: 13px;
+      margin-top: 6px;
     }
     th, td {
       text-align: left;
-      padding: 8px 10px;
+      padding: 7px 8px;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
     th {
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 11px;
       text-transform: uppercase;
     }
     .badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       background: #F1F5F9;
       color: var(--text);
     }
+    .badge.custom { background: #FEF3C7; color: #92400E; }
+    .badge.extra { background: #E0F2FE; color: #075985; }
+    .price-banner {
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .price-banner strong { font-size: 15px; color: var(--brand-primary); }
     .summary-box {
       background: #F8FAFC;
       border-left: 4px solid var(--brand-primary);
-      padding: 14px;
+      padding: 13px;
       border-radius: 4px;
       margin-top: 12px;
       font-size: 13.5px;
@@ -225,28 +273,11 @@
       font-size: 13.5px;
       white-space: pre-wrap;
     }
-    .chat-msg.user {
-      align-self: flex-end;
-      background: var(--brand-primary);
-      color: #FFFFFF;
-    }
-    .chat-msg.agent {
-      align-self: flex-start;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-    }
-    .chat-input-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .chat-msg.user { align-self: flex-end; background: var(--brand-primary); color: #FFFFFF; }
+    .chat-msg.agent { align-self: flex-start; background: #FFFFFF; border: 1px solid var(--border); }
+    .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
     .chat-input-row input { flex: 1; }
-    .todo-list {
-      margin: 8px 0 0 0;
-      padding-left: 18px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
+    .todo-list { margin: 8px 0 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -259,37 +290,38 @@
       <span id="apiStatus" class="status-pill">Conectando API...</span>
       <label for="brandSelect" style="font-size:12.5px;font-weight:600;color:var(--muted);">Marca activa:</label>
       <select id="brandSelect"></select>
-      <button class="secondary" onclick="cargarDemoSeed()">Cargar Demo</button>
-      <button class="secondary" onclick="switchTab('tab-onboarding')">+ Nueva Marca / CSV</button>
+      <button class="secondary" onclick="cargarDemoSeed()">Cargar Demo Oficial</button>
+      <button class="secondary" onclick="switchTab('tab-onboarding')">+ Marca / Ambientes / CSV</button>
     </div>
   </header>
 
   <main class="container">
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="tab-auto" onclick="switchTab('tab-auto')">1. Automatización (Cotizar &rarr; HITL 1 &rarr; Reservar &rarr; HITL 2 &rarr; PDF)</button>
-      <button class="tab-btn" data-tab="tab-carta" onclick="switchTab('tab-carta')">2. Carta y Agenda de la Marca</button>
-      <button class="tab-btn" data-tab="tab-onboarding" onclick="switchTab('tab-onboarding')">3. Alta de Marca, Sedes y Carga CSV</button>
+      <button class="tab-btn active" data-tab="tab-auto" onclick="switchTab('tab-auto')">1. Cotizar, Personalizar Cubiertos &amp; Contrato PDF</button>
+      <button class="tab-btn" data-tab="tab-carta" onclick="switchTab('tab-carta')">2. Carta Predefinida, Componentes y Agenda</button>
+      <button class="tab-btn" data-tab="tab-onboarding" onclick="switchTab('tab-onboarding')">3. Marcas, Ambientes (Salones) y Carga CSV</button>
       <button class="tab-btn" data-tab="tab-chat" onclick="switchTab('tab-chat')">4. Chat Supervisor Deep Agent</button>
     </nav>
 
-    <!-- TAB 1: AUTOMATIZACIÓN CON HITL 1 Y HITL 2 -->
+    <!-- TAB 1: COTIZADOR MULTI-PLATO + CUBIERTO PERSONALIZADO + HITL + PDF -->
     <section id="tab-auto" class="panel active">
       <div class="grid-2">
+        <!-- COLUMNA IZQUIERDA: DATOS DE RESERVA + SELECTOR DE PLATOS Y CUBIERTO PERSONALIZADO -->
         <div class="card">
-          <h2>Paso 1 &middot; Cotización y Selección de Sede</h2>
+          <h2>Paso 1 &middot; Local, Ambiente y Datos del Evento</h2>
           <div class="grid-2-tight">
             <div class="field">
-              <label>Sede de la marca</label>
+              <label>Local / Sede de la marca</label>
               <select id="autoSede" onchange="renderSalones()"></select>
             </div>
             <div class="field">
-              <label>Salón disponible</label>
+              <label>Ambiente / Salón (<span id="ambientesCount">0</span> disponibles)</label>
               <select id="autoSalon"></select>
             </div>
           </div>
           <div class="field">
-            <label>Cliente / Razón Social</label>
-            <input id="autoCliente" value="Sra. Jessica Urquizo">
+            <label>Atención / Cliente</label>
+            <input id="autoCliente" value="Sra. María Vásquez / Deyner Ocas">
           </div>
           <div class="grid-2-tight">
             <div class="field">
@@ -297,164 +329,295 @@
               <input id="autoDoc" value="20600112233">
             </div>
             <div class="field">
-              <label>Teléfono</label>
-              <input id="autoTel" value="948000111">
+              <label>Celular</label>
+              <input id="autoTel" value="973 415 533">
             </div>
+          </div>
+          <div class="field">
+            <label>Motivo del evento</label>
+            <input id="autoMotivo" value="Cena Corporativa Clínica Sánchez Ferrer / SANNA">
           </div>
           <div class="grid-2-tight">
             <div class="field">
-              <label>Comensales</label>
-              <input id="autoPax" type="number" value="15" min="1">
-            </div>
-            <div class="field">
               <label>Fecha del evento</label>
               <input id="autoFecha" type="date" value="2026-12-12">
+            </div>
+            <div class="field">
+              <label>Comensales totales (auto por cubiertos)</label>
+              <input id="autoPax" type="number" value="0" min="1">
             </div>
           </div>
           <div class="grid-2-tight">
             <div class="field">
               <label>Hora inicio</label>
-              <input id="autoHoraInicio" type="time" value="13:00">
+              <input id="autoHoraInicio" type="time" value="12:00">
             </div>
             <div class="field">
               <label>Hora fin</label>
-              <input id="autoHoraFin" type="time" value="16:30">
+              <input id="autoHoraFin" type="time" value="17:00">
             </div>
           </div>
+
+          <!-- SELECTOR A: CUBIERTOS PREDEFINIDOS -->
+          <div class="sub-box">
+            <h3><span>A. Seleccionar Cubiertos / Platos Predefinidos</span> <span class="badge">Uno o varios</span></h3>
+            <div class="grid-3-tight">
+              <div class="field" style="margin-bottom:0;">
+                <label>Cubierto / Plato de la Proforma</label>
+                <select id="selectPredefinido"></select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Cantidad</label>
+                <input id="qtyPredefinido" type="number" value="25" min="1">
+              </div>
+              <button type="button" onclick="agregarPredefinido()">+ Agregar</button>
+            </div>
+          </div>
+
+          <!-- SELECTOR B: ARMADOR DE CUBIERTO PERSONALIZADO -->
+          <div class="sub-box" style="border-color:#FCD34D;background:#FFFDF5;">
+            <h3>
+              <span>B. Armar Cubierto Personalizado (por Componentes)</span>
+              <label style="font-size:11.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:4px;">
+                <input type="checkbox" id="soloNinosCheck" onchange="renderSelectoresComponentes()"> Solo apto niños
+              </label>
+            </h3>
+            <div id="customBuilderBody">
+              <div class="grid-2-tight">
+                <div class="field">
+                  <label>1. Aperitivo</label>
+                  <select id="compAperitivo" onchange="recalcularPreviewPersonalizado()"></select>
+                </div>
+                <div class="field">
+                  <label>2. Entrada</label>
+                  <select id="compEntrada" onchange="recalcularPreviewPersonalizado()"></select>
+                </div>
+              </div>
+              <div class="grid-2-tight">
+                <div class="field">
+                  <label>3. Plato de Fondo</label>
+                  <select id="compFondo" onchange="recalcularPreviewPersonalizado()"></select>
+                </div>
+                <div class="field">
+                  <label>4. Bebida</label>
+                  <select id="compBebida" onchange="recalcularPreviewPersonalizado()"></select>
+                </div>
+              </div>
+              <div class="price-banner">
+                <div>
+                  <span style="font-size:12px;color:var(--muted);">Precio calculado por cubierto personalizado:</span><br>
+                  <span id="customFormula" style="font-size:11.5px;color:var(--muted);">Selecciona al menos un componente</span>
+                </div>
+                <strong id="customPrecioPreview">S/ 0.00</strong>
+              </div>
+              <div class="grid-3-tight">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Nombre del cubierto (opcional)</label>
+                  <input id="customNombre" placeholder="Ej. Cubierto Personalizado Gerencia">
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Personas</label>
+                  <input id="qtyPersonalizado" type="number" value="20" min="1">
+                </div>
+                <button type="button" class="accent" onclick="agregarPersonalizado()">+ Agregar Personalizado</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SELECTOR C: SERVICIOS ADICIONALES -->
+          <div class="sub-box">
+            <h3><span>C. Servicios Adicionales (DJ, Jarras, Shows, Manteles)</span> <span class="badge extra">Opcional</span></h3>
+            <div class="grid-3-tight">
+              <div class="field" style="margin-bottom:0;">
+                <label>Servicio adicional</label>
+                <select id="selectAdicional"></select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Cant.</label>
+                <input id="qtyAdicional" type="number" value="1" min="1">
+              </div>
+              <button type="button" class="secondary" onclick="agregarAdicional()">+ Agregar</button>
+            </div>
+          </div>
+
           <div class="field">
-            <label>Motivo del evento</label>
-            <input id="autoMotivo" placeholder="Ej. Cena Corporativa Clínica Sánchez Ferrer / SANNA" value="Almuerzo Corporativo">
-          </div>
-          <div class="grid-2-tight">
-            <div class="field">
-              <label>Alternativa N° 01 (Plato de la Carta)</label>
-              <select id="autoPlato"></select>
-            </div>
-            <div class="field">
-              <label>Cant. Alternativa N° 01</label>
-              <input id="autoPax1" type="number" value="15" min="1" oninput="syncTotalPax()">
-            </div>
-          </div>
-          <div class="grid-2-tight">
-            <div class="field">
-              <label>Alternativa N° 02 (Opcional)</label>
-              <select id="autoPlato2"></select>
-            </div>
-            <div class="field">
-              <label>Cant. Alternativa N° 02 (0 = sin Alt. 2)</label>
-              <input id="autoPax2" type="number" value="0" min="0" oninput="syncTotalPax()">
-            </div>
-          </div>
-          <div class="field">
-            <label>Detalles del evento (aparecen en sección DETALLES del PDF)</label>
-            <textarea id="autoNotas" rows="3" placeholder="PLATO BASE DORADO, MÚSICA DE FONDO&#10;MESA PRINCIPAL POR DEFINIR&#10;MICRÓFONO INALÁMBRICO. MESA DE APOYO">PLATO BASE DORADO, MÚSICA DE FONDO
+            <label>Detalles del evento (sección DETALLES del contrato PDF)</label>
+            <textarea id="autoNotas" rows="3">PLATO BASE DORADO, MÚSICA DE FONDO,
 MESA PRINCIPAL POR DEFINIR
 MICRÓFONO INALÁMBRICO. MESA DE APOYO</textarea>
           </div>
-          <div class="actions-row">
-            <button onclick="paso1Cotizar()">1. Generar Cotización</button>
-            <button class="secondary" onclick="verificarDisponibilidad()">Verificar Disponibilidad</button>
-            <button class="accent" onclick="ejecutarFlujoCompleto()">Flujo Completo (Auto HITL)</button>
-          </div>
         </div>
 
-        <div class="card">
-          <h2>Control Transaccional &amp; Aprobaciones HITL</h2>
-          <div id="autoOutput" style="font-size:13.5px;color:var(--muted);">
-            Selecciona una marca, su sede, horario y plato para generar una cotización real vía API FastAPI/FastMCP.
+        <!-- COLUMNA DERECHA: CARRITO DE ITEMS + CONTROL TRANSACCIONAL HITL 1 & HITL 2 -->
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 style="margin:0;">Resumen de Ítems Seleccionados</h2>
+              <button class="secondary" style="padding:5px 10px;font-size:12px;" onclick="limpiarCarrito()">Vaciar lista</button>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Ítem / Detalle</th><th style="width:70px;">Cant.</th><th>P. Unit.</th><th>Importe</th><th></th></tr>
+              </thead>
+              <tbody id="cartTableBody"></tbody>
+            </table>
+            <div id="cartTotalBar" class="summary-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span>Agrega uno o varios cubiertos (predefinidos o personalizados) para cotizar.</span>
+            </div>
+            <div class="actions-row">
+              <button onclick="paso1Cotizar()">1. Generar Cotización Oficial</button>
+              <button class="secondary" onclick="verificarDisponibilidad()">Verificar Disponibilidad</button>
+              <button class="accent" onclick="ejecutarFlujoCompleto()">Flujo Completo (Auto HITL + PDF)</button>
+            </div>
           </div>
-          <div id="hitlControls"></div>
+
+          <div class="card">
+            <h2>Control Transaccional &amp; Aprobaciones HITL</h2>
+            <div id="autoOutput" style="font-size:13.5px;color:var(--muted);">
+              Al generar la cotización se habilitarán las pausas <b>HITL 1</b> (bloquear ambiente) y <b>HITL 2</b> (emitir y descargar contrato PDF).
+            </div>
+            <div id="hitlControls"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: CARTA ACTIVA + AGENDA -->
+    <!-- TAB 2: CARTA PREDEFINIDA + DESGLOSE COMPONENTES + AGENDA -->
     <section id="tab-carta" class="panel">
       <div class="grid-2">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h2 style="margin:0;">Carta Vigente de <span id="cartaBrandName"></span></h2>
-            <select id="categoriaFilter" onchange="loadCartaActiva()"></select>
+            <h2 style="margin:0;">Proforma / Carta Vigente de <span id="cartaBrandName"></span></h2>
+            <select id="categoriaFilter" style="width:auto;" onchange="loadCartaActiva()"></select>
           </div>
           <table>
             <thead>
-              <tr><th>Código</th><th>Plato / Paquete</th><th>Categoría</th><th>Precio</th></tr>
+              <tr><th>Código</th><th>Cubierto / Servicio</th><th>Categoría</th><th>Precio</th></tr>
             </thead>
             <tbody id="cartaTableBody"></tbody>
           </table>
         </div>
 
-        <div class="card">
-          <h2>Reservas Confirmadas de la Marca</h2>
-          <table>
-            <thead>
-              <tr><th>Fecha</th><th>Sede / Salón</th><th>Cliente</th><th>Cotización</th></tr>
-            </thead>
-            <tbody id="reservasTableBody"></tbody>
-          </table>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card">
+            <h2>Desglose de Componentes (Personalización)</h2>
+            <table>
+              <thead>
+                <tr><th>Código</th><th>Tiempo</th><th>Componente</th><th>Niños</th><th>Precio</th></tr>
+              </thead>
+              <tbody id="componentesTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Reservas Confirmadas de la Marca</h2>
+            <table>
+              <thead>
+                <tr><th>Fecha</th><th>Local / Ambiente</th><th>Cliente</th><th>Cotización</th></tr>
+              </thead>
+              <tbody id="reservasTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: ONBOARDING MULTIMARCA + MULTISEDE + CARGA CSV -->
+    <!-- TAB 3: MARCAS, AMBIENTES (SALONES) Y CARGA DUAL CSV -->
     <section id="tab-onboarding" class="panel">
       <div class="grid-2">
-        <div class="card">
-          <h2>Crear Nueva Marca Gastronómica</h2>
-          <div class="grid-2-tight">
-            <div class="field"><label>ID Marca (slug)</label><input id="newBrandId" placeholder="parrilladas-don-carlos"></div>
-            <div class="field"><label>Nombre Comercial</label><input id="newBrandName" placeholder="Parrilladas Don Carlos"></div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card">
+            <h2>Crear Nueva Marca Gastronómica</h2>
+            <div class="grid-2-tight">
+              <div class="field"><label>ID Marca (slug)</label><input id="newBrandId" placeholder="parrilladas-don-carlos"></div>
+              <div class="field"><label>Nombre Comercial</label><input id="newBrandName" placeholder="Parrilladas Don Carlos"></div>
+            </div>
+            <div class="grid-2-tight">
+              <div class="field"><label>RUC</label><input id="newBrandRuc" placeholder="20601234567"></div>
+              <div class="field"><label>% Adelanto (0.1 a 1.0)</label><input id="newBrandAdvance" type="number" step="0.05" value="0.50"></div>
+            </div>
+            <div class="grid-2-tight">
+              <div class="field"><label>Color Primario</label><input id="newBrandColor" type="color" value="#1E3A8A" style="height:38px;"></div>
+              <div class="field"><label>Color Acento</label><input id="newBrandAccent" type="color" value="#0284C7" style="height:38px;"></div>
+            </div>
+            <div class="field"><label>Cuenta Bancaria / Yape / Plin</label><input id="newBrandBank" placeholder="BCP Soles 570-99887766-0-01"></div>
+            <div class="grid-2-tight">
+              <div class="field"><label>Primer Local (Nombre)</label><input id="newSedeName" placeholder="Sede Av. Larco"></div>
+              <div class="field"><label>Dirección</label><input id="newSedeDir" placeholder="Av. Larco 880, Trujillo"></div>
+            </div>
+            <div class="field"><label>Ambientes / Salones (separados por coma)</label><input id="newSedeSalones" placeholder="Salón Principal, Terraza VIP, Salón Eventos"></div>
+            <button onclick="registrarNuevaMarca()">Registrar Marca y Activar</button>
+            <div id="brandFeedback" style="margin-top:10px;font-size:13px;font-weight:600;"></div>
           </div>
-          <div class="grid-2-tight">
-            <div class="field"><label>RUC</label><input id="newBrandRuc" placeholder="20601234567"></div>
-            <div class="field"><label>% Adelanto (0.1 a 1.0)</label><input id="newBrandAdvance" type="number" step="0.05" value="0.50"></div>
+
+          <div class="card">
+            <h2>Gestionar Locales y Múltiples Ambientes (Marca Activa)</h2>
+            <div class="sub-box">
+              <h3>Agregar ambientes (salones) a un local existente</h3>
+              <div class="field"><label>Local / Sede existente</label><select id="editSalonesSede"></select></div>
+              <div class="field"><label>Nuevos ambientes (separados por coma)</label><input id="editSalonesList" placeholder="Salón VIP 2do Piso, Terraza Jardín"></div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:8px;">
+                <input type="checkbox" id="replaceSalonesCheck"> Reemplazar lista actual de ambientes
+              </label>
+              <button class="secondary" onclick="actualizarSalonesSede()">Guardar Ambientes</button>
+              <div id="editSalonesFeedback" style="margin-top:6px;font-size:12.5px;font-weight:600;"></div>
+            </div>
+
+            <div class="sub-box" style="margin-bottom:0;">
+              <h3>Registrar un nuevo local físico</h3>
+              <div class="grid-2-tight">
+                <div class="field"><label>ID Local</label><input id="addSedeId" placeholder="el-golf"></div>
+                <div class="field"><label>Nombre Local</label><input id="addSedeName" placeholder="Sede El Golf"></div>
+              </div>
+              <div class="field"><label>Dirección</label><input id="addSedeDir" placeholder="Av. El Golf 450"></div>
+              <div class="field"><label>Ambientes / Salones (coma)</label><input id="addSedeSalones" placeholder="Salón Ejecutivo, Salón Eventos, Terraza"></div>
+              <button class="secondary" onclick="agregarSedeAMarcaActiva()">+ Agregar Local</button>
+              <div id="sedeFeedback" style="margin-top:6px;font-size:12.5px;font-weight:600;"></div>
+            </div>
           </div>
-          <div class="grid-2-tight">
-            <div class="field"><label>Color Primario</label><input id="newBrandColor" type="color" value="#1E3A8A" style="height:38px;"></div>
-            <div class="field"><label>Color Acento</label><input id="newBrandAccent" type="color" value="#0284C7" style="height:38px;"></div>
-          </div>
-          <div class="field"><label>Cuenta Bancaria / Yape / Plin</label><input id="newBrandBank" placeholder="BCP Soles 570-99887766-0-01"></div>
-          <div class="grid-2-tight">
-            <div class="field"><label>Primera Sede (Nombre)</label><input id="newSedeName" placeholder="Sede Av. Larco"></div>
-            <div class="field"><label>Dirección</label><input id="newSedeDir" placeholder="Av. Larco 880, Trujillo"></div>
-          </div>
-          <div class="field"><label>Salones (separados por coma)</label><input id="newSedeSalones" placeholder="Salón Principal, Terraza VIP"></div>
-          <button onclick="registrarNuevaMarca()">Registrar Marca y Activar</button>
-          <div id="brandFeedback" style="margin-top:10px;font-size:13px;font-weight:600;"></div>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:18px;">
           <div class="card">
-            <h2>Agregar Nueva Sede a Marca Activa</h2>
-            <div class="grid-2-tight">
-              <div class="field"><label>ID Sede</label><input id="addSedeId" placeholder="miraflores"></div>
-              <div class="field"><label>Nombre Sede</label><input id="addSedeName" placeholder="Sede Miraflores"></div>
-            </div>
-            <div class="field"><label>Dirección</label><input id="addSedeDir" placeholder="Av. Larco 450"></div>
-            <div class="field"><label>Salones (coma)</label><input id="addSedeSalones" placeholder="Salón Ejecutivo, Terraza"></div>
-            <button class="secondary" onclick="agregarSedeAMarcaActiva()">+ Agregar Sede</button>
-            <div id="sedeFeedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
-          </div>
-
-          <div class="card">
-            <h2>Subir Carta Masiva (CSV) a Marca Activa</h2>
-            <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
-              Columnas: <code>codigo_plato,nombre_plato,categoria,precio_unitario,descripcion,disponible</code>
+            <h2>CSV 1 &middot; Proforma de Cubiertos Predefinidos y Adicionales</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:0;">
+              Soporta formato completo: <code>Codigo,Categoria,Nombre,Aperitivo,Entrada,Plato_Fondo,Bebida,...,Precio_Unitario</code> o formato simple.
             </p>
             <div class="field">
-              <input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="leerArchivoCsv(event)">
+              <input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="leerArchivoEnTextarea(event, 'csvInput')">
             </div>
             <div class="field">
-              <textarea id="csvInput" rows="6">codigo_plato,nombre_plato,categoria,precio_unitario,descripcion,disponible
-PAR-01,Parrilla Familiar 4 Cortes,Paquete Corporativo,78.00,Incluye guarnición y chicha,true
-PAR-02,Bife Angosto + Guarnición + Vino,Paquete Ejecutivo,69.50,Ideal eventos empresariales,true
-PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</textarea>
+              <textarea id="csvInput" rows="6">Codigo,Categoria,Nombre,Aperitivo,Entrada,Plato_Fondo,Bebida,Precio_Unitario
+PAR-01,Paquete Corporativo,Parrilla Ejecutiva,Pisco sour,Anticucho,Bife angosto con papas,Vaso de chicha morada,78.00
+PAR-02,Paquete Ejecutivo,Parrilla Familiar,Pisco sour,Tequeños,Parrilla mixta 4 cortes,Vaso de limonada,69.50</textarea>
             </div>
             <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:10px;">
               <input type="checkbox" id="replaceCartaCheck"> Reemplazar carta existente
             </label>
-            <button onclick="importarCsvCarta()">Importar Carta CSV vía API</button>
-            <div id="csvFeedback" style="margin-top:10px;font-size:13px;color:var(--brand-primary);font-weight:600;"></div>
+            <button onclick="importarCsvCarta()">Importar CSV de Cubiertos Predefinidos</button>
+            <div id="csvFeedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+          </div>
+
+          <div class="card">
+            <h2>CSV 2 &middot; Desglose de Componentes (para Personalización)</h2>
+            <p style="font-size:12px;color:var(--muted);margin-top:0;">
+              Columnas: <code>Codigo,Tiempo_Categoria,Nombre,Moneda,Precio_Unitario,Incluye_IGV,Aplica_Ninos</code>
+            </p>
+            <div class="field">
+              <input type="file" id="compCsvFileInput" accept=".csv,text/csv" onchange="leerArchivoEnTextarea(event, 'compCsvInput')">
+            </div>
+            <div class="field">
+              <textarea id="compCsvInput" rows="6">Codigo,Tiempo_Categoria,Nombre,Moneda,Precio_Unitario,Incluye_IGV,Aplica_Ninos
+APE-01,Aperitivo,Pisco sour,PEN,8.00,Si,No
+ENT-04,Entrada,Ocopa,PEN,13.00,Si,Si
+FON-06,Plato de Fondo,"Cabrito con arroz, frijol y yuca sancochada",PEN,32.00,Si,Si
+BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:10px;">
+              <input type="checkbox" id="replaceCompCheck"> Reemplazar desglose de componentes existente
+            </label>
+            <button class="accent" onclick="importarCsvComponentes()">Importar CSV de Componentes</button>
+            <div id="compCsvFeedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
           </div>
         </div>
       </div>
@@ -468,7 +631,7 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
           <p id="chatThreadInfo" style="font-size:12px;color:var(--muted);margin-top:-4px;"></p>
           <div id="chatBox" class="chat-box"></div>
           <div class="chat-input-row">
-            <input id="chatInput" placeholder="Ej. Muéstrame la carta disponible o cotiza 15 cubiertos para el sábado..." onkeydown="if(event.key==='Enter') enviarMensajeChat()">
+            <input id="chatInput" placeholder="Ej. Muéstrame la carta o cotiza un cubierto personalizado..." onkeydown="if(event.key==='Enter') enviarMensajeChat()">
             <button onclick="enviarMensajeChat()">Enviar</button>
           </div>
         </div>
@@ -489,7 +652,10 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       activeBrandId: null,
       brands: {},
       carta: [],
+      componentes: [],
+      componentesPorTiempo: {},
       reservas: [],
+      cart: [],
       lastCotizacion: null,
       lastReserva: null,
       sessionId: 'web-' + Math.random().toString(36).slice(2, 8),
@@ -501,9 +667,7 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
         ...options,
       });
       const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        throw new Error(data.detail || data.mensaje || `HTTP ${resp.status}`);
-      }
+      if (!resp.ok) throw new Error(data.detail || data.mensaje || `HTTP ${resp.status}`);
       return data;
     }
 
@@ -521,6 +685,14 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       if (btn) btn.classList.add('active');
     }
 
+    function monedaSym() {
+      const b = state.brands[state.activeBrandId];
+      const m = (b?.moneda || 'PEN (S/)').toUpperCase();
+      if (m.includes('S/') || m.includes('PEN')) return 'S/';
+      if (m.includes('USD') || m.includes('$')) return '$';
+      return b?.moneda ? b.moneda + ' ' : 'S/';
+    }
+
     async function cargarMarcas(preferBrandId = null) {
       try {
         const res = await apiFetch('/api/marcas');
@@ -531,11 +703,10 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
 
         if (!list.length) {
           document.getElementById('activeBrandTitle').textContent = 'Sin marcas registradas';
-          document.getElementById('activeBrandMeta').textContent = 'Haz clic en "Cargar Demo" o registra una nueva marca en la pestaña 3.';
+          document.getElementById('activeBrandMeta').textContent = 'Haz clic en "Cargar Demo Oficial" o registra una nueva marca.';
           document.getElementById('brandSelect').innerHTML = '';
           return;
         }
-
         if (preferBrandId && state.brands[preferBrandId]) {
           state.activeBrandId = preferBrandId;
         } else if (!state.activeBrandId || !state.brands[state.activeBrandId]) {
@@ -545,7 +716,7 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       } catch (err) {
         setApiStatus(false, 'API Desconectada');
         document.getElementById('activeBrandTitle').textContent = 'API FastAPI no disponible';
-        document.getElementById('activeBrandMeta').textContent = `Inicia el servidor con: uvicorn app_fastapi_multimarca:app --reload --port 8000 (${err.message})`;
+        document.getElementById('activeBrandMeta').textContent = `Inicia el servidor con uvicorn (${err.message})`;
       }
     }
 
@@ -571,20 +742,24 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       document.documentElement.style.setProperty('--brand-accent', brand.color_acento || '#B45309');
       document.getElementById('activeBrandTitle').textContent = brand.nombre_comercial;
       document.getElementById('activeBrandMeta').textContent =
-        `ID: ${brand.marca_id} • RUC ${brand.ruc} • ${brand.moneda} • Adelanto ${Math.round(brand.porcentaje_adelanto_default * 100)}% • ${(brand.sedes || []).length} sede(s)`;
+        `ID: ${brand.marca_id} • RUC ${brand.ruc} • ${brand.moneda} • Adelanto ${Math.round(brand.porcentaje_adelanto_default * 100)}% • ${(brand.sedes || []).length} local(es) • ${brand.total_platos || 0} platos • ${brand.total_componentes || 0} componentes`;
       document.getElementById('cartaBrandName').textContent = brand.nombre_comercial;
 
       const sedes = brand.sedes || [];
-      document.getElementById('autoSede').innerHTML = sedes.map(s =>
-        `<option value="${s.sede_id}">${s.nombre_sede} (${s.direccion})</option>`
-      ).join('') || '<option value="">Sin sedes registradas</option>';
+      const sedesHtml = sedes.map(s =>
+        `<option value="${s.sede_id}">${s.nombre_sede} (${(s.salones || []).length} amb.)</option>`
+      ).join('') || '<option value="">Sin sedes</option>';
+      document.getElementById('autoSede').innerHTML = sedesHtml;
+      document.getElementById('editSalonesSede').innerHTML = sedesHtml;
       renderSalones();
 
+      state.cart = [];
       state.lastCotizacion = null;
       state.lastReserva = null;
       document.getElementById('hitlControls').innerHTML = '';
 
-      await Promise.all([loadCartaActiva(true), loadReservasActivas()]);
+      await Promise.all([loadCartaActiva(true), loadComponentesActivos(), loadReservasActivas()]);
+      renderCarrito();
       updateChatHeader();
     }
 
@@ -593,45 +768,246 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       if (!brand) return;
       const sedeId = document.getElementById('autoSede').value;
       const sede = (brand.sedes || []).find(s => s.sede_id === sedeId) || (brand.sedes || [])[0];
-      document.getElementById('autoSalon').innerHTML = sede
-        ? sede.salones.map(sl => `<option value="${sl}">${sl}</option>`).join('')
-        : '<option value="">Sin salones</option>';
+      const salones = sede?.salones || [];
+      document.getElementById('ambientesCount').textContent = salones.length;
+      document.getElementById('autoSalon').innerHTML = salones.length
+        ? salones.map(sl => `<option value="${sl}">${sl}</option>`).join('')
+        : '<option value="">Sin ambientes</option>';
       updateChatHeader();
     }
 
     async function loadCartaActiva(resetCategories = false) {
       if (!state.activeBrandId) return;
-      const brand = state.brands[state.activeBrandId];
       const catEl = document.getElementById('categoriaFilter');
       const selectedCat = resetCategories ? '' : (catEl.value || '');
       const qs = selectedCat ? `?categoria=${encodeURIComponent(selectedCat)}` : '';
       const res = await apiFetch(`/api/marcas/${state.activeBrandId}/carta${qs}`);
-      state.carta = res.platos || [];
-
+      const platos = res.platos || [];
       if (resetCategories) {
-        const cats = [...new Set(state.carta.map(p => p.categoria))];
-        catEl.innerHTML = `<option value="">Todas las categorías (${state.carta.length})</option>` +
+        state.carta = platos;
+        const cats = [...new Set(platos.map(p => p.categoria))];
+        catEl.innerHTML = `<option value="">Todas las categorías (${platos.length})</option>` +
           cats.map(c => `<option value="${c}">${c}</option>`).join('');
       }
 
-      const optsHtml = state.carta.map(p =>
-        `<option value="${p.codigo_plato}">[${p.codigo_plato}] ${p.nombre_plato} — ${brand.moneda} ${Number(p.precio_unitario).toFixed(2)}</option>`
-      ).join('') || '<option value="">Sin platos en la carta</option>';
-      document.getElementById('autoPlato').innerHTML = optsHtml;
-      document.getElementById('autoPlato2').innerHTML =
-        `<option value="">— Ninguna (solo Alternativa N° 01) —</option>` +
-        state.carta.map(p =>
-          `<option value="${p.codigo_plato}">[${p.codigo_plato}] ${p.nombre_plato} — ${brand.moneda} ${Number(p.precio_unitario).toFixed(2)}</option>`
-        ).join('');
+      const sym = monedaSym();
+      const cubiertos = state.carta.filter(p => !(p.es_servicio_adicional || p.codigo_plato.startsWith('ADD-')));
+      const adicionales = state.carta.filter(p => (p.es_servicio_adicional || p.codigo_plato.startsWith('ADD-')));
 
-      document.getElementById('cartaTableBody').innerHTML = state.carta.map(p =>
+      document.getElementById('selectPredefinido').innerHTML = cubiertos.map(p =>
+        `<option value="${p.codigo_plato}">[${p.codigo_plato}] ${p.nombre_plato} — ${sym}${Number(p.precio_unitario).toFixed(2)}</option>`
+      ).join('') || '<option value="">Sin cubiertos predefinidos</option>';
+
+      document.getElementById('selectAdicional').innerHTML = adicionales.map(p =>
+        `<option value="${p.codigo_plato}">[${p.codigo_plato}] ${p.nombre_plato} — ${sym}${Number(p.precio_unitario).toFixed(2)}</option>`
+      ).join('') || '<option value="">Sin servicios adicionales cargados</option>';
+
+      document.getElementById('cartaTableBody').innerHTML = platos.map(p =>
         `<tr>
           <td><code>${p.codigo_plato}</code></td>
-          <td>${p.nombre_plato}${p.descripcion ? `<div style="font-size:11.5px;color:var(--muted);">${p.descripcion}</div>` : ''}</td>
-          <td><span class="badge">${p.categoria}</span></td>
-          <td>${brand.moneda} ${Number(p.precio_unitario).toFixed(2)}</td>
+          <td><strong>${p.nombre_plato}</strong>${p.descripcion ? `<div style="font-size:11.5px;color:var(--muted);">${p.descripcion}</div>` : ''}</td>
+          <td><span class="badge ${p.es_servicio_adicional ? 'extra' : ''}">${p.categoria}</span></td>
+          <td>${sym}${Number(p.precio_unitario).toFixed(2)}</td>
         </tr>`
       ).join('') || '<tr><td colspan="4" style="color:var(--muted);">No hay platos cargados para esta marca.</td></tr>';
+    }
+
+    async function loadComponentesActivos() {
+      if (!state.activeBrandId) return;
+      const res = await apiFetch(`/api/marcas/${state.activeBrandId}/componentes`);
+      state.componentes = res.componentes || [];
+      state.componentesPorTiempo = res.por_tiempo || {};
+
+      const sym = monedaSym();
+      document.getElementById('componentesTableBody').innerHTML = state.componentes.map(c =>
+        `<tr>
+          <td><code>${c.codigo}</code></td>
+          <td><span class="badge">${c.tiempo_categoria}</span></td>
+          <td>${c.nombre}</td>
+          <td>${c.aplica_ninos ? 'Sí' : 'No'}</td>
+          <td>${sym}${Number(c.precio_unitario).toFixed(2)}</td>
+        </tr>`
+      ).join('') || '<tr><td colspan="5" style="color:var(--muted);">Esta marca no tiene desglose de componentes. Sube el CSV 2 en la pestaña 3.</td></tr>';
+
+      renderSelectoresComponentes();
+    }
+
+    function renderSelectoresComponentes() {
+      const soloNinos = document.getElementById('soloNinosCheck').checked;
+      const sym = monedaSym();
+      const filtrar = (matcher) => state.componentes.filter(c =>
+        matcher(c.tiempo_categoria.toLowerCase()) && (!soloNinos || c.aplica_ninos)
+      );
+      const llenar = (elId, items, emptyLabel) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = `<option value="">— ${emptyLabel} —</option>` +
+          items.map(c => `<option value="${c.codigo}">[${c.codigo}] ${c.nombre} (${sym}${Number(c.precio_unitario).toFixed(2)})</option>`).join('');
+      };
+      llenar('compAperitivo', filtrar(t => t.includes('aperitivo') || t.includes('coctel')), 'Sin aperitivo');
+      llenar('compEntrada', filtrar(t => t.includes('entrada')), 'No aplica / Sin entrada');
+      llenar('compFondo', filtrar(t => t.includes('fondo') || t.includes('plato')), 'Sin plato de fondo');
+      llenar('compBebida', filtrar(t => t.includes('bebida')), 'Sin bebida');
+      recalcularPreviewPersonalizado();
+    }
+
+    function getSelectedComponentCodes() {
+      return ['compAperitivo', 'compEntrada', 'compFondo', 'compBebida']
+        .map(id => document.getElementById(id).value)
+        .filter(Boolean);
+    }
+
+    function recalcularPreviewPersonalizado() {
+      const sym = monedaSym();
+      const codes = getSelectedComponentCodes();
+      const map = Object.fromEntries(state.componentes.map(c => [c.codigo, c]));
+      const chosen = codes.map(code => map[code]).filter(Boolean);
+      const sum = chosen.reduce((acc, c) => acc + Number(c.precio_unitario), 0);
+      document.getElementById('customPrecioPreview').textContent = `${sym}${sum.toFixed(2)}`;
+      document.getElementById('customFormula').textContent = chosen.length
+        ? chosen.map(c => `${c.nombre} (${sym}${Number(c.precio_unitario).toFixed(2)})`).join(' + ')
+        : 'Selecciona componentes para calcular el precio por cubierto al instante.';
+    }
+
+    function agregarPredefinido() {
+      const code = document.getElementById('selectPredefinido').value;
+      const qty = parseInt(document.getElementById('qtyPredefinido').value, 10) || 0;
+      if (!code || qty <= 0) return;
+      const plato = state.carta.find(p => p.codigo_plato === code);
+      if (!plato) return;
+      const existing = state.cart.find(it => !it.es_personalizado && it.codigo_plato === code);
+      if (existing) {
+        existing.cantidad += qty;
+      } else {
+        state.cart.push({
+          es_personalizado: false,
+          es_servicio_adicional: false,
+          codigo_plato: plato.codigo_plato,
+          nombre: plato.nombre_plato,
+          descripcion: plato.descripcion || '',
+          precio_unitario: Number(plato.precio_unitario),
+          cantidad: qty,
+        });
+      }
+      renderCarrito();
+    }
+
+    async function agregarPersonalizado() {
+      const codes = getSelectedComponentCodes();
+      const qty = parseInt(document.getElementById('qtyPersonalizado').value, 10) || 0;
+      if (!codes.length) {
+        alert('Selecciona al menos un componente (Aperitivo, Entrada, Plato de Fondo o Bebida).');
+        return;
+      }
+      if (qty <= 0) return;
+      const nombreCustom = document.getElementById('customNombre').value.trim() ||
+        `Cubierto Personalizado #${state.cart.filter(x => x.es_personalizado).length + 1}`;
+      try {
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/componentes/calcular`, {
+          method: 'POST',
+          body: JSON.stringify({
+            codigos_componentes: codes,
+            nombre_personalizado: nombreCustom,
+            cantidad: qty,
+          }),
+        });
+        const cp = res.cubierto_personalizado;
+        state.cart.push({
+          es_personalizado: true,
+          es_servicio_adicional: false,
+          nombre_personalizado: cp.nombre_personalizado,
+          nombre: cp.nombre_personalizado,
+          codigos_componentes: cp.codigos_componentes,
+          descripcion: cp.descripcion,
+          precio_unitario: Number(cp.precio_unitario),
+          cantidad: qty,
+        });
+        document.getElementById('customNombre').value = '';
+        renderCarrito();
+      } catch (err) {
+        alert('Error calculando cubierto personalizado: ' + err.message);
+      }
+    }
+
+    function agregarAdicional() {
+      const code = document.getElementById('selectAdicional').value;
+      const qty = parseInt(document.getElementById('qtyAdicional').value, 10) || 0;
+      if (!code || qty <= 0) return;
+      const item = state.carta.find(p => p.codigo_plato === code);
+      if (!item) return;
+      const existing = state.cart.find(it => !it.es_personalizado && it.codigo_plato === code);
+      if (existing) {
+        existing.cantidad += qty;
+      } else {
+        state.cart.push({
+          es_personalizado: false,
+          es_servicio_adicional: true,
+          codigo_plato: item.codigo_plato,
+          nombre: item.nombre_plato,
+          descripcion: item.descripcion || 'Servicio adicional',
+          precio_unitario: Number(item.precio_unitario),
+          cantidad: qty,
+        });
+      }
+      renderCarrito();
+    }
+
+    function cambiarCantidadCarrito(idx, val) {
+      const n = parseInt(val, 10);
+      if (!isNaN(n) && n > 0) {
+        state.cart[idx].cantidad = n;
+        renderCarrito();
+      }
+    }
+
+    function eliminarItemCarrito(idx) {
+      state.cart.splice(idx, 1);
+      renderCarrito();
+    }
+
+    function limpiarCarrito() {
+      state.cart = [];
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const sym = monedaSym();
+      const tbody = document.getElementById('cartTableBody');
+      if (!state.cart.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Aún no has agregado cubiertos ni adicionales.</td></tr>';
+        document.getElementById('cartTotalBar').innerHTML = '<span>Agrega uno o varios cubiertos (predefinidos o personalizados) para cotizar.</span>';
+        return;
+      }
+      let total = 0;
+      let totalPax = 0;
+      tbody.innerHTML = state.cart.map((it, idx) => {
+        const sub = it.precio_unitario * it.cantidad;
+        total += sub;
+        if (!it.es_servicio_adicional) totalPax += it.cantidad;
+        const badge = it.es_personalizado
+          ? '<span class="badge custom">Personalizado</span>'
+          : (it.es_servicio_adicional ? '<span class="badge extra">Adicional</span>' : `<span class="badge">${it.codigo_plato}</span>`);
+        return `
+          <tr>
+            <td>${badge} <strong>${it.nombre}</strong>
+              ${it.descripcion ? `<div style="font-size:11px;color:var(--muted);">${it.descripcion}</div>` : ''}
+            </td>
+            <td><input type="number" min="1" value="${it.cantidad}" style="width:62px;padding:4px 6px;" onchange="cambiarCantidadCarrito(${idx}, this.value)"></td>
+            <td>${sym}${it.precio_unitario.toFixed(2)}</td>
+            <td><strong>${sym}${sub.toFixed(2)}</strong></td>
+            <td><button class="danger-ghost" onclick="eliminarItemCarrito(${idx})">&times;</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      if (totalPax > 0) {
+        document.getElementById('autoPax').value = totalPax;
+      }
+      const brand = state.brands[state.activeBrandId];
+      const pct = brand ? Number(brand.porcentaje_adelanto_default) : 0.5;
+      document.getElementById('cartTotalBar').innerHTML = `
+        <div><strong>Comensales:</strong> ${totalPax} pers. &bull; <strong>Ítems:</strong> ${state.cart.length}</div>
+        <div><strong>Total estimado:</strong> ${sym}${total.toFixed(2)} &bull; <span style="color:var(--muted);">Adelanto (${Math.round(pct*100)}%): ${sym}${(total*pct).toFixed(2)}</span></div>
+      `;
     }
 
     async function loadReservasActivas() {
@@ -650,9 +1026,6 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
 
     document.getElementById('brandSelect').addEventListener('change', async (e) => {
       state.activeBrandId = e.target.value;
-      document.getElementById('csvFeedback').textContent = '';
-      document.getElementById('brandFeedback').textContent = '';
-      document.getElementById('sedeFeedback').textContent = '';
       await refreshActiveBrandUI();
     });
 
@@ -671,38 +1044,33 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
           }),
         });
         out.innerHTML = res.disponible
-          ? `<div class="summary-box ok"><strong>Disponible:</strong> El salón <b>${res.salon}</b> en <code>${res.sede_id}</code> está libre en el horario solicitado (${res.zona_horaria}).</div>`
-          : `<div class="summary-box error"><strong>Horario Ocupado:</strong> Existen ${res.conflictos.length} conflicto(s) en <b>${res.salon}</b> (${res.sede_id}).</div>`;
+          ? `<div class="summary-box ok"><strong>Disponible:</strong> El ambiente <b>${res.salon}</b> en <code>${res.sede_id}</code> está libre (${res.zona_horaria}).</div>`
+          : `<div class="summary-box error"><strong>Horario Ocupado:</strong> Existen ${res.conflictos.length} conflicto(s) en <b>${res.salon}</b>.</div>`;
       } catch (err) {
         out.innerHTML = `<div class="summary-box error">${err.message}</div>`;
       }
-    }
-
-    function syncTotalPax() {
-      const p1 = parseInt(document.getElementById('autoPax1').value, 10) || 0;
-      const p2 = parseInt(document.getElementById('autoPax2').value, 10) || 0;
-      document.getElementById('autoPax').value = Math.max(1, p1 + p2);
     }
 
     async function paso1Cotizar() {
       if (!state.activeBrandId) return;
       const out = document.getElementById('autoOutput');
       const hitl = document.getElementById('hitlControls');
-      const codigo1 = document.getElementById('autoPlato').value;
-      if (!codigo1) {
-        out.innerHTML = `<div class="summary-box error">Esta marca aún no tiene platos en su carta. Sube su CSV en la pestaña 3.</div>`;
+      if (!state.cart.length) {
+        out.innerHTML = `<div class="summary-box error">Agrega al menos un cubierto (predefinido o personalizado) al resumen antes de cotizar.</div>`;
         return;
       }
+      const itemsPayload = state.cart.map(it =>
+        it.es_personalizado
+          ? {
+              es_personalizado: true,
+              nombre_personalizado: it.nombre_personalizado,
+              codigos_componentes: it.codigos_componentes,
+              cantidad: it.cantidad,
+            }
+          : { codigo_plato: it.codigo_plato, cantidad: it.cantidad }
+      );
+      const pax = parseInt(document.getElementById('autoPax').value, 10) || 1;
       try {
-        const cant1 = parseInt(document.getElementById('autoPax1').value, 10) || parseInt(document.getElementById('autoPax').value, 10) || 1;
-        const codigo2 = document.getElementById('autoPlato2').value;
-        const cant2 = parseInt(document.getElementById('autoPax2').value, 10) || 0;
-        const items = [{ codigo_plato: codigo1, cantidad: cant1 }];
-        if (codigo2 && cant2 > 0) {
-          items.push({ codigo_plato: codigo2, cantidad: cant2 });
-        }
-        const totalPax = items.reduce((acc, it) => acc + it.cantidad, 0);
-        document.getElementById('autoPax').value = totalPax;
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/cotizaciones`, {
           method: 'POST',
           body: JSON.stringify({
@@ -710,8 +1078,8 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
             nombre_cliente: document.getElementById('autoCliente').value.trim(),
             documento_identidad: document.getElementById('autoDoc').value.trim(),
             telefono_contacto: document.getElementById('autoTel').value.trim(),
-            cantidad_comensales: totalPax,
-            items_solicitados: items,
+            cantidad_comensales: pax,
+            items_solicitados: itemsPayload,
             motivo_evento: document.getElementById('autoMotivo').value.trim(),
             notas_especiales: document.getElementById('autoNotas').value.trim(),
           }),
@@ -719,23 +1087,24 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
         const cot = res.cotizacion;
         state.lastCotizacion = cot;
         state.lastReserva = null;
+        const sym = monedaSym();
         out.innerHTML = `
           <div class="summary-box">
             <strong>Cotización Generada:</strong> <code>${cot.id_cotizacion}</code><br>
-            <strong>Marca:</strong> ${cot.marca_nombre} &bull; <strong>Sede:</strong> ${cot.sede_nombre}<br>
-            <strong>Cliente:</strong> ${cot.nombre_cliente} (${cot.cantidad_comensales} pax)<br>
-            <strong>Subtotal:</strong> ${cot.moneda} ${cot.subtotal_sin_igv.toFixed(2)} &bull;
-            <strong>IGV:</strong> ${cot.moneda} ${cot.igv_monto.toFixed(2)} &bull;
-            <strong>TOTAL:</strong> ${cot.moneda} ${cot.total_cotizacion.toFixed(2)}<br>
-            <strong>Adelanto (${Math.round(cot.porcentaje_adelanto * 100)}%):</strong> ${cot.moneda} ${cot.monto_adelanto.toFixed(2)} &bull;
-            <strong>Saldo:</strong> ${cot.moneda} ${cot.saldo_pendiente.toFixed(2)}
+            <strong>Marca:</strong> ${cot.marca_nombre} &bull; <strong>Local:</strong> ${cot.sede_nombre}<br>
+            <strong>Cliente:</strong> ${cot.nombre_cliente} (${cot.cantidad_comensales} personas)<br>
+            <strong>Subtotal (sin IGV):</strong> ${sym}${cot.subtotal_sin_igv.toFixed(2)} &bull;
+            <strong>IGV:</strong> ${sym}${cot.igv_monto.toFixed(2)} &bull;
+            <strong>TOTAL:</strong> ${sym}${cot.total_cotizacion.toFixed(2)}<br>
+            <strong>Adelanto (${Math.round(cot.porcentaje_adelanto * 100)}%):</strong> ${sym}${cot.monto_adelanto.toFixed(2)} &bull;
+            <strong>Saldo:</strong> ${sym}${cot.saldo_pendiente.toFixed(2)}
           </div>
         `;
         hitl.innerHTML = `
           <div class="hitl-card">
-            <strong>Pausa HITL 1 (Aprobación de Cotización):</strong> Confirma para bloquear el salón <b>${document.getElementById('autoSalon').value}</b> el ${document.getElementById('autoFecha').value}.
+            <strong>Pausa HITL 1 (Aprobación de Cotización):</strong> Confirma para bloquear el ambiente <b>${document.getElementById('autoSalon').value}</b> el ${document.getElementById('autoFecha').value}.
             <div class="actions-row">
-              <button onclick="paso2Reservar()">Aprobar HITL 1 y Reservar Salón</button>
+              <button onclick="paso2Reservar()">Aprobar HITL 1 y Reservar Ambiente</button>
             </div>
           </div>
         `;
@@ -747,6 +1116,7 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
     async function paso2Reservar() {
       if (!state.lastCotizacion) return;
       const hitl = document.getElementById('hitlControls');
+      const sym = monedaSym();
       try {
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/reservas`, {
           method: 'POST',
@@ -763,11 +1133,11 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
         await loadReservasActivas();
         hitl.innerHTML = `
           <div class="summary-box ok">
-            <strong>HITL 1 Aprobado — Salón Bloqueado:</strong> <code>${res.reserva.calendar_event_id}</code><br>
+            <strong>HITL 1 Aprobado — Ambiente Bloqueado:</strong> <code>${res.reserva.calendar_event_id}</code><br>
             ${res.reserva.sede_nombre} &rarr; ${res.reserva.salon} (${res.reserva.dia_reserva} ${res.reserva.hora_inicio}–${res.reserva.hora_fin})
           </div>
           <div class="hitl-card">
-            <strong>Pausa HITL 2 (Validación de Adelanto):</strong> Verifica el abono de <b>${state.lastCotizacion.moneda} ${state.lastCotizacion.monto_adelanto.toFixed(2)}</b> antes de emitir el Contrato PDF oficial.
+            <strong>Pausa HITL 2 (Validación de Adelanto):</strong> Verifica el abono de <b>${sym}${state.lastCotizacion.monto_adelanto.toFixed(2)}</b> antes de emitir el Contrato PDF oficial.
             <div class="actions-row">
               <button class="accent" onclick="paso3EmitirPdf()">Validar HITL 2 y Emitir Contrato PDF</button>
             </div>
@@ -793,7 +1163,7 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
             <strong>HITL 2 Validado — Contrato PDF Emitido:</strong><br>
             Marca: <b>${res.marca}</b> &bull; Cotización: <code>${idCot}</code>
             <div class="actions-row">
-              <a class="btn" href="${downloadUrl}" target="_blank" rel="noopener">Descargar Contrato PDF</a>
+              <a class="btn" href="${downloadUrl}" target="_blank" rel="noopener">Abrir / Descargar Contrato PDF</a>
             </div>
           </div>
         `;
@@ -806,9 +1176,7 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       await paso1Cotizar();
       if (state.lastCotizacion) {
         await paso2Reservar();
-        if (state.lastReserva) {
-          await paso3EmitirPdf();
-        }
+        if (state.lastReserva) await paso3EmitirPdf();
       }
     }
 
@@ -842,12 +1210,34 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
             nombre_sede: sedeNombre,
             direccion: document.getElementById('newSedeDir').value.trim() || 'Dirección por definir',
             salones,
-            zona_horaria: 'America/Lima',
           }),
         });
         fb.style.color = 'var(--ok)';
-        fb.textContent = `Marca "${nombre}" (${marcaId}) creada y activada en el servidor.`;
+        fb.textContent = `Marca "${nombre}" (${marcaId}) creada con ${salones.length} ambiente(s).`;
         await cargarMarcas(marcaId);
+      } catch (err) {
+        fb.style.color = 'var(--err)';
+        fb.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function actualizarSalonesSede() {
+      const fb = document.getElementById('editSalonesFeedback');
+      const sedeId = document.getElementById('editSalonesSede').value;
+      const salones = document.getElementById('editSalonesList').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!sedeId || !salones.length) { fb.textContent = 'Selecciona un local e ingresa al menos un ambiente.'; return; }
+      try {
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/sedes/${sedeId}/salones`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            salones,
+            reemplazar: document.getElementById('replaceSalonesCheck').checked,
+          }),
+        });
+        fb.style.color = 'var(--ok)';
+        fb.textContent = `Local actualizado: ${res.sede.salones.join(', ')}`;
+        document.getElementById('editSalonesList').value = '';
+        await cargarMarcas(state.activeBrandId);
       } catch (err) {
         fb.style.color = 'var(--err)';
         fb.textContent = 'Error: ' + err.message;
@@ -858,7 +1248,7 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       const fb = document.getElementById('sedeFeedback');
       if (!state.activeBrandId) return;
       const sedeNombre = document.getElementById('addSedeName').value.trim();
-      if (!sedeNombre) { fb.textContent = 'Ingresa el nombre de la sede.'; return; }
+      if (!sedeNombre) { fb.textContent = 'Ingresa el nombre del local.'; return; }
       const sedeId = document.getElementById('addSedeId').value.trim() ||
         sedeNombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const salones = (document.getElementById('addSedeSalones').value || 'Salón Principal')
@@ -874,7 +1264,7 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
           }),
         });
         fb.style.color = 'var(--ok)';
-        fb.textContent = `Sede "${sedeNombre}" agregada a ${state.activeBrandId}.`;
+        fb.textContent = `Local "${sedeNombre}" agregado con ${salones.length} ambiente(s).`;
         await cargarMarcas(state.activeBrandId);
       } catch (err) {
         fb.style.color = 'var(--err)';
@@ -882,12 +1272,12 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       }
     }
 
-    function leerArchivoCsv(event) {
+    function leerArchivoEnTextarea(event, targetId) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => { document.getElementById('csvInput').value = e.target.result; };
-      reader.readAsText(file);
+      reader.onload = (e) => { document.getElementById(targetId).value = e.target.result; };
+      reader.readAsText(file, 'utf-8');
     }
 
     async function importarCsvCarta() {
@@ -902,7 +1292,27 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
           }),
         });
         fb.style.color = 'var(--ok)';
-        fb.textContent = `Se importaron ${res.platos_cargados} platos (total en carta: ${res.total_en_carta}).`;
+        fb.textContent = `Importados ${res.platos_cargados} ítems (total en carta: ${res.total_en_carta}).`;
+        await cargarMarcas(state.activeBrandId);
+      } catch (err) {
+        fb.style.color = 'var(--err)';
+        fb.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function importarCsvComponentes() {
+      const fb = document.getElementById('compCsvFeedback');
+      if (!state.activeBrandId) return;
+      try {
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/componentes/importar`, {
+          method: 'POST',
+          body: JSON.stringify({
+            componentes_csv: document.getElementById('compCsvInput').value,
+            reemplazar_componentes: document.getElementById('replaceCompCheck').checked,
+          }),
+        });
+        fb.style.color = 'var(--ok)';
+        fb.textContent = `Importados ${res.componentes_cargados} componentes (total: ${res.total_componentes}).`;
         await cargarMarcas(state.activeBrandId);
       } catch (err) {
         fb.style.color = 'var(--err)';
