@@ -1273,20 +1273,31 @@ def _registrar_fuentes_pdf() -> Dict[str, str]:
         "serif_italic": "Times-Italic",
     }
     candidates = [
+        # Windows (Calibri / Georgia)
         ("Calibri", "regular", Path(r"C:\Windows\Fonts\calibri.ttf")),
         ("Calibri-Bold", "bold", Path(r"C:\Windows\Fonts\calibrib.ttf")),
         ("Calibri-Italic", "italic", Path(r"C:\Windows\Fonts\calibrii.ttf")),
         ("Georgia-Bold", "serif_bold", Path(r"C:\Windows\Fonts\georgiab.ttf")),
         ("Georgia-Italic", "serif_italic", Path(r"C:\Windows\Fonts\georgiai.ttf")),
+        # Linux / Render (DejaVu fallback)
+        ("DejaVuSans", "regular", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")),
+        ("DejaVuSans-Bold", "bold", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")),
+        ("DejaVuSans-Oblique", "italic", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf")),
+        ("DejaVuSerif-Bold", "serif_bold", Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf")),
+        ("DejaVuSerif-Italic", "serif_italic", Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf")),
     ]
     registered = set(pdfmetrics.getRegisteredFontNames())
+    assigned_slots = set()
     for font_name, slot, path in candidates:
+        if slot in assigned_slots:
+            continue
         if path.is_file():
             try:
                 if font_name not in registered:
                     pdfmetrics.registerFont(TTFont(font_name, str(path)))
                     registered.add(font_name)
                 fonts[slot] = font_name
+                assigned_slots.add(slot)
             except Exception:
                 pass
     return fonts

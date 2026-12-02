@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: automatizador-de-reservas
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app_fastapi_multimarca:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: LANGCHAIN_LLM_MODEL
+        value: google_genai:gemini-2.5-pro
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false

@@ -8,6 +8,7 @@ descargar los PDFs y conversar con el Supervisor Deep Agent aislado por marca y 
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -25,13 +26,23 @@ from orquestador_deep_agent_multimarca import (
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_HTML_PATH = BASE_DIR / "panel_multimarca_multisede.html"
 
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    store = mcp_srv._load_store()
+    if not store.get("marcas"):
+        seed_demo()
+    yield
+
+
 app = FastAPI(
     title="Plataforma SaaS Multimarca & Multisede — Deep Agents + FastMCP",
     description=(
         "Automatización de cartas, cotizaciones, reservas por sede, contratos PDF "
         "y Supervisor Deep Agent para cualquier marca gastronómica."
     ),
-    version="2.1.0",
+    version="2.2.0",
+    lifespan=_lifespan,
 )
 
 app.add_middleware(
