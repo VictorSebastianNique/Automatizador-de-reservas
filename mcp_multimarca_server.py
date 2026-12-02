@@ -482,6 +482,7 @@ def registrar_marca_restaurante(
     moneda: str = "PEN (S/)",
     cuenta_bancaria_default: str = "Por configurar",
     telefono_central: str = "",
+    logo_path: str = "",
 ) -> Dict[str, Any]:
     """Registra o actualiza una marca gastronómica en la plataforma SaaS multimarca."""
     store = _load_store()
@@ -497,6 +498,7 @@ def registrar_marca_restaurante(
         "moneda": moneda.strip(),
         "cuenta_bancaria_default": cuenta_bancaria_default.strip(),
         "telefono_central": telefono_central.strip(),
+        "logo_path": logo_path.strip(),
         "creado_en": datetime.now().isoformat(),
     }
     store["sedes"].setdefault(marca_slug, {})
@@ -704,6 +706,7 @@ def generar_cotizacion_multimarca(
     cantidad_comensales: int,
     items_solicitados: List[Dict[str, Any]],
     notas_especiales: str = "",
+    motivo_evento: str = "",
 ) -> Dict[str, Any]:
     """Genera una cotización personalizada usando la carta y reglas fiscales de la marca indicada."""
     store = _load_store()
@@ -773,6 +776,7 @@ def generar_cotizacion_multimarca(
         "monto_adelanto": adelanto,
         "saldo_pendiente": saldo,
         "notas_especiales": notas_especiales.strip(),
+        "motivo_evento": motivo_evento.strip(),
         "estado": "COTIZADO",
         "creado_en": datetime.now().isoformat(),
     }
@@ -920,17 +924,276 @@ def registrar_reserva_multimarca(
     return {"status": "ok", "reserva": reserva}
 
 
+_DIAS_ES = ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"]
+_MESES_ES = [
+    "",
+    "ENERO",
+    "FEBRERO",
+    "MARZO",
+    "ABRIL",
+    "MAYO",
+    "JUNIO",
+    "JULIO",
+    "AGOSTO",
+    "SEPTIEMBRE",
+    "OCTUBRE",
+    "NOVIEMBRE",
+    "DICIEMBRE",
+]
+
+
+def _registrar_fuentes_pdf() -> Dict[str, str]:
+    """Registra Calibri / Georgia si existen en Windows; fallback seguro a Helvetica / Times."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    fonts = {
+        "regular": "Helvetica",
+        "bold": "Helvetica-Bold",
+        "italic": "Helvetica-Oblique",
+        "serif_bold": "Times-Bold",
+        "serif_italic": "Times-Italic",
+    }
+    candidates = [
+        ("Calibri", "regular", Path(r"C:\Windows\Fonts\calibri.ttf")),
+        ("Calibri-Bold", "bold", Path(r"C:\Windows\Fonts\calibrib.ttf")),
+        ("Calibri-Italic", "italic", Path(r"C:\Windows\Fonts\calibrii.ttf")),
+        ("Georgia-Bold", "serif_bold", Path(r"C:\Windows\Fonts\georgiab.ttf")),
+        ("Georgia-Italic", "serif_italic", Path(r"C:\Windows\Fonts\georgiai.ttf")),
+    ]
+    registered = set(pdfmetrics.getRegisteredFontNames())
+    for font_name, slot, path in candidates:
+        if path.is_file():
+            try:
+                if font_name not in registered:
+                    pdfmetrics.registerFont(TTFont(font_name, str(path)))
+                    registered.add(font_name)
+                fonts[slot] = font_name
+            except Exception:
+                pass
+    return fonts
+
+
+def _sigla_sede(sede_id: str, sede_nombre: str) -> str:
+    """Genera sigla corta de sede (ej. 'san-andres' -> 'SA', 'la-merced' -> 'LM', 'centro' -> 'CH')."""
+    mapa_conocido = {
+        "san-andres": "SA",
+        "la-merced": "LM",
+        "centro": "CH",
+        "huanchaco": "HU",
+        "larco": "LA",
+        "golf": "GF",
+    }
+    if sede_id in mapa_conocido:
+        return mapa_conocido[sede_id]
+    parts = [p for p in re.split(r"[\s\-_]+", sede_id.strip()) if p]
+    if len(parts) >= 2:
+        return (parts[0][0] + parts[1][0]).upper()
+    clean = re.sub(r"[^A-Za-z0-9]", "", sede_nombre or sede_id).upper()
+    return clean[:2] or "SD"
+
+
+def _formato_hora_12h(hhmm: str) -> str:
+    dt = datetime.strptime(hhmm.strip(), "%H:%M")
+    return dt.strftime("%I:%M %p")
+
+
+def _tipo_servicio_por_hora(hora_inicio: str) -> str:
+    hour = int(hora_inicio.split(":")[0])
+    if hour < 11:
+        return "DESAYUNO"
+    if hour < 17:
+        return "ALMUERZO"
+    return "CENA"
+
+
+def _simbolo_moneda(moneda: str) -> str:
+    m = (moneda or "PEN (S/)").upper()
+    if "S/" in m or "PEN" in m or "SOL" in m:
+        return "S/"
+    if "USD" in m or "$" in m:
+        return "$"
+    if "EUR" in m or "€" in m:
+        return "€"
+    return moneda.strip() + " "
+
+
+def _etiqueta_corta_liquidacion(item: Dict[str, Any], idx: int) -> str:
+    """Formatea la etiqueta del ítem para LIQUIDACIÓN (ej. 'CUB N°1', 'CUB N°3', 'MAR-01')."""
+    cod = str(item.get("codigo_plato", "")).strip().upper()
+    m = re.match(r"^CUB[-_\s]?0*(\d+)$", cod)
+    if m:
+        return f"CUB N°{int(m.group(1))}"
+    return cod or f"ALT N°{idx}"
+
+
+def _extraer_bullets_menu(detalle_items: List[Dict[str, Any]]) -> List[str]:
+    """
+    Expande los componentes de cada plato/cubierto en viñetas en mayúsculas,
+    intercalando por tiempo de servicio (aperitivo -> entradas -> fondos -> bebidas)
+    y sumando componentes idénticos entre alternativas (p. ej. 75 + 51 -> 126 PISCO SOUR).
+    """
+    listas_por_item: List[tuple[int, List[str]]] = []
+    max_len = 0
+
+    for it in detalle_items:
+        cant = int(it["cantidad"])
+        if isinstance(it.get("componentes"), list) and it["componentes"]:
+            componentes = [str(x).strip() for x in it["componentes"] if str(x).strip()]
+        else:
+            nombre = str(it["nombre_plato"]).strip()
+            m = re.search(r"\(([^()]+)\)", nombre)
+            if m:
+                inner = m.group(1)
+                sep_pattern = r"[;|+]" if any(ch in inner for ch in (";", "|", "+")) else r"[,]"
+                componentes = [p.strip() for p in re.split(sep_pattern, inner) if p.strip()]
+            else:
+                componentes = [nombre]
+        listas_por_item.append((cant, componentes))
+        max_len = max(max_len, len(componentes))
+
+    agregados: List[List[Any]] = []
+    idx_por_clave: Dict[str, int] = {}
+
+    for slot in range(max_len):
+        for cant, comps in listas_por_item:
+            if slot >= len(comps):
+                continue
+            comp_up = comps[slot].upper()
+            clave = re.sub(r"\s+", " ", comp_up)
+            if clave in idx_por_clave:
+                agregados[idx_por_clave[clave]][0] += cant
+            else:
+                idx_por_clave[clave] = len(agregados)
+                agregados.append([cant, comp_up])
+
+    return [f"{cant} {texto}" for cant, texto in agregados]
+
+
+def _wrap_text_to_width(text: str, font_name: str, font_size: float, max_width: float) -> List[str]:
+    from reportlab.pdfbase import pdfmetrics
+
+    words = text.split()
+    if not words:
+        return []
+    lines: List[str] = []
+    current = words[0]
+    for w in words[1:]:
+        candidate = f"{current} {w}"
+        if pdfmetrics.stringWidth(candidate, font_name, font_size) <= max_width:
+            current = candidate
+        else:
+            lines.append(current)
+            current = w
+    lines.append(current)
+    return lines
+
+
+def _dibujar_logo_marca(
+    c: Any,
+    marca: Dict[str, Any],
+    fonts: Dict[str, str],
+    primary_col: Any,
+    left_x: float,
+    top_y: float,
+) -> float:
+    """
+    Dibuja el logo de la marca en la esquina superior izquierda (imagen si `logo_path` existe,
+    o emblema tipográfico con la identidad de la marca en `color_primario`).
+    Retorna el extremo derecho X ocupado por el logo.
+    """
+    from reportlab.lib import colors
+
+    logo_path = str(marca.get("logo_path", "")).strip()
+    if logo_path and Path(logo_path).is_file():
+        try:
+            c.drawImage(
+                logo_path,
+                left_x,
+                top_y - 78,
+                width=168,
+                height=78,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
+            return left_x + 174
+        except Exception:
+            pass
+
+    nombre = marca.get("nombre_comercial", "RESTAURANTE").strip()
+    m_split = re.split(r"\s+de\s+", nombre, maxsplit=1, flags=re.IGNORECASE)
+    if len(m_split) == 2:
+        main_title = m_split[0].strip().upper()
+        sub_title = m_split[1].strip()
+        connector = "de:"
+    else:
+        palabras = nombre.split()
+        if len(palabras) >= 3:
+            main_title = " ".join(palabras[:2]).upper()
+            sub_title = " ".join(palabras[2:])
+            connector = ""
+        else:
+            main_title = nombre.upper()
+            sub_title = f"RUC {marca.get('ruc', '')}"
+            connector = ""
+
+    # Icono minimalista / monograma en el borde izquierdo
+    badge_x = left_x
+    badge_y = top_y - 68
+    c.saveState()
+    c.setStrokeColor(primary_col)
+    c.setLineWidth(1.6)
+    c.roundRect(badge_x, badge_y + 12, 34, 52, 10, stroke=1, fill=0)
+    c.setFillColor(primary_col)
+    c.setFont(fonts["serif_bold"], 18)
+    iniciales = "".join(w[0] for w in main_title.split()[:2] if w).upper() or "R"
+    c.drawCentredString(badge_x + 17, badge_y + 32, iniciales)
+
+    # Wordmark principal + línea divisoria + subtítulo en cursiva (estilo referencia)
+    text_x = badge_x + 44
+    c.setFillColor(primary_col)
+    main_size = 19 if len(main_title) <= 13 else 15
+    c.setFont(fonts["serif_bold"], main_size)
+    c.drawString(text_x, top_y - 38, main_title)
+    title_w = c.stringWidth(main_title, fonts["serif_bold"], main_size)
+
+    # Línea horizontal negra debajo del título principal
+    rule_end_x = text_x + min(max(title_w * 0.42, 48), 86)
+    c.setStrokeColor(colors.black)
+    c.setLineWidth(1.8)
+    c.line(badge_x + 36, top_y - 50, rule_end_x, top_y - 50)
+
+    if connector:
+        c.setFillColor(colors.black)
+        c.setFont(fonts["regular"], 9)
+        c.drawString(rule_end_x + 5, top_y - 49, connector)
+
+    c.setFillColor(colors.black)
+    c.setFont(fonts["serif_italic"], 13)
+    sub_x = rule_end_x + (22 if connector else 6)
+    c.drawString(sub_x, top_y - 62, sub_title)
+    sub_end_x = sub_x + c.stringWidth(sub_title, fonts["serif_italic"], 13)
+    c.restoreState()
+
+    return max(text_x + title_w, sub_end_x) + 12
+
+
 @mcp.tool()
 def emitir_pdf_contrato_multimarca(
     marca_id: str,
     id_cotizacion: str,
     plazo_horas_adelanto: int = 24,
 ) -> Dict[str, Any]:
-    """Genera un PDF de cotización y contrato con los colores, RUC, sede y cuenta bancaria de la marca."""
+    """
+    Genera el PDF de contrato/orden de evento en formato horizontal (A4 Landscape)
+    con el diseño corporativo de la marca: logo, título subrayado con fecha y sede,
+    cabecera de 2 columnas, sección ALTERNATIVA con viñetas en negrita, LIQUIDACIÓN
+    con guías de puntos alineadas, DETALLES y pie contractual con RUC y cuenta bancaria.
+    """
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfgen import canvas as rl_canvas
 
     store = _load_store()
     marca = _validar_marca(store, marca_id)
@@ -943,217 +1206,213 @@ def emitir_pdf_contrato_multimarca(
 
     PDF_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     pdf_path = PDF_OUTPUT_DIR / f"Contrato_{marca_slug}_{id_cotizacion}.pdf"
-    doc = SimpleDocTemplate(
-        str(pdf_path),
-        pagesize=A4,
-        rightMargin=36,
-        leftMargin=36,
-        topMargin=32,
-        bottomMargin=32,
-        title=f"Contrato {marca['nombre_comercial']} - {id_cotizacion}",
-        author=marca["nombre_comercial"],
-    )
-    styles = getSampleStyleSheet()
-    primary_hex = marca.get("color_primario", "#7A0C0C")
-    accent_hex = marca.get("color_acento", "#B45309")
-    primary_col = colors.HexColor(primary_hex)
-    accent_col = colors.HexColor(accent_hex)
 
-    banner_title = ParagraphStyle(
-        "BannerTitle",
-        parent=styles["Heading1"],
-        textColor=colors.white,
-        fontSize=15,
-        leading=19,
-        spaceAfter=2,
-    )
-    banner_sub = ParagraphStyle(
-        "BannerSub",
-        parent=styles["Normal"],
-        textColor=colors.HexColor("#F3F4F6"),
-        fontSize=9,
-        leading=12,
-    )
-    section_style = ParagraphStyle(
-        "SectionTitle",
-        parent=styles["Heading2"],
-        textColor=primary_col,
-        fontSize=11,
-        spaceBefore=10,
-        spaceAfter=6,
-    )
-    body_style = ParagraphStyle(
-        "BodyCompact",
-        parent=styles["Normal"],
-        fontSize=9.5,
-        leading=13.5,
-        textColor=colors.HexColor("#1F2937"),
-    )
+    fonts = _registrar_fuentes_pdf()
+    page_w, page_h = landscape(A4)  # 841.89 x 595.28 pt
+    left_x = 34.0
+    right_x = page_w - 34.0
+    top_y = page_h - 18.0
+    primary_col = colors.HexColor(marca.get("color_primario", "#7A0C0C"))
 
     res = cot["reserva"]
-    header_table = Table(
-        [
-            [
-                Paragraph(f"{marca['nombre_comercial']} — CONTRATO DE RESERVACIÓN", banner_title),
-            ],
-            [
-                Paragraph(
-                    f"RUC: {marca['ruc']} &bull; Sede: {res['sede_nombre']} ({res.get('sede_direccion', '')})"
-                    + (f" &bull; Tel: {marca['telefono_central']}" if marca.get("telefono_central") else ""),
-                    banner_sub,
-                ),
-            ],
-        ],
-        colWidths=[523],
-    )
-    header_table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, -1), primary_col),
-                ("LEFTPADDING", (0, 0), (-1, -1), 14),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 14),
-                ("TOPPADDING", (0, 0), (0, 0), 12),
-                ("BOTTOMPADDING", (0, 1), (0, 1), 10),
-            ]
-        )
-    )
+    fecha_dt = datetime.strptime(res["dia_reserva"], "%Y-%m-%d")
+    dia_semana = _DIAS_ES[fecha_dt.weekday()]
+    mes_es = _MESES_ES[fecha_dt.month]
+    sede_sigla = _sigla_sede(res["sede_id"], res.get("sede_nombre", ""))
+    servicio_lbl = _tipo_servicio_por_hora(res["hora_inicio"])
+    titulo_evento = f"{servicio_lbl} {dia_semana} {fecha_dt.day:02d} DE {mes_es} – {sede_sigla}"
 
-    meta_table = Table(
-        [
-            [
-                Paragraph(f"<b>ID Cotización:</b> {id_cotizacion}", body_style),
-                Paragraph(f"<b>Agenda ID:</b> {res['calendar_event_id']}", body_style),
-            ],
-            [
-                Paragraph(f"<b>Cliente:</b> {cot['nombre_cliente']} ({cot['documento_identidad']})", body_style),
-                Paragraph(f"<b>Teléfono:</b> {cot['telefono_contacto']}", body_style),
-            ],
-            [
-                Paragraph(f"<b>Salón:</b> {res['salon']}", body_style),
-                Paragraph(
-                    f"<b>Fecha y Horario:</b> {res['dia_reserva']} ({res['hora_inicio']} - {res['hora_fin']} hrs)",
-                    body_style,
-                ),
-            ],
-            [
-                Paragraph(f"<b>Comensales:</b> {cot['cantidad_comensales']} personas", body_style),
-                Paragraph(f"<b>Moneda:</b> {cot['moneda']}", body_style),
-            ],
-        ],
-        colWidths=[265, 258],
-    )
-    meta_table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
-                ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#CBD5E1")),
-                ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#E2E8F0")),
-                ("PADDING", (0, 0), (-1, -1), 7),
-            ]
-        )
-    )
+    hora_texto = f"{_formato_hora_12h(res['hora_inicio'])} – {_formato_hora_12h(res['hora_fin'])}"
+    motivo = (cot.get("motivo_evento") or f"EVENTO / RESERVA CORPORATIVA — {cot['nombre_cliente']}").strip().upper()
+    salon_txt = res["salon"].strip().upper()
+    if f"– {sede_sigla}" not in salon_txt and f"- {sede_sigla}" not in salon_txt:
+        salon_display = f"{salon_txt} – {sede_sigla}"
+    else:
+        salon_display = salon_txt
 
-    story = [
-        header_table,
-        HRFlowable(width="100%", thickness=2.5, color=accent_col, spaceBefore=0, spaceAfter=12),
-        meta_table,
-        Spacer(1, 12),
-        Paragraph("1. Detalle del Servicio Gastronómico", section_style),
+    c = rl_canvas.Canvas(str(pdf_path), pagesize=landscape(A4))
+    c.setTitle(f"{marca['nombre_comercial']} — {titulo_evento} ({id_cotizacion})")
+    c.setAuthor(marca["nombre_comercial"])
+
+    def _draw_underlined_heading(text: str, x: float, y: float, font: str, size: float, lw: float = 1.1) -> None:
+        c.setFont(font, size)
+        c.setFillColor(colors.black)
+        c.drawString(x, y, text)
+        w = pdfmetrics.stringWidth(text, font, size)
+        c.setStrokeColor(colors.black)
+        c.setLineWidth(lw)
+        c.line(x, y - 2.5, x + w, y - 2.5)
+
+    # 1. CABECERA: LOGO MARCA (IZQ) + TÍTULO EVENTO SUBRAYADO (DERECHA/CENTRO)
+    logo_right_x = _dibujar_logo_marca(c, marca, fonts, primary_col, left_x, top_y)
+    title_size = 20.0
+    max_title_w = right_x - logo_right_x - 8
+    while title_size > 13.0 and pdfmetrics.stringWidth(titulo_evento, fonts["bold"], title_size) > max_title_w:
+        title_size -= 0.5
+    title_w = pdfmetrics.stringWidth(titulo_evento, fonts["bold"], title_size)
+    title_x = max(logo_right_x + 4, min((page_w - title_w) / 2.0 + 20, right_x - title_w))
+    title_y = top_y - 72
+    _draw_underlined_heading(titulo_evento, title_x, title_y, fonts["bold"], title_size, lw=1.6)
+
+    # 2. BLOQUE DE METADATOS EN 2 COLUMNAS (ATENCIÓN / HORA / CANTIDAD / MOTIVO | CELULAR / SALÓN)
+    meta_y = title_y - 30
+    row_step = 17.5
+    label_font_size = 10.5
+    colon_x = left_x + 70
+    val_x = colon_x + 8
+    right_col_x = 536.0
+
+    meta_left = [
+        ("ATENCIÓN", cot["nombre_cliente"].upper()),
+        ("HORA", hora_texto),
+        ("CANTIDAD", f"{cot['cantidad_comensales']} PERSONAS"),
+        ("MOTIVO", motivo),
     ]
+    for idx, (lbl, val) in enumerate(meta_left):
+        ry = meta_y - idx * row_step
+        c.setFillColor(colors.black)
+        c.setFont(fonts["bold"], label_font_size)
+        c.drawString(left_x, ry, lbl)
+        c.setFont(fonts["regular"], label_font_size)
+        c.drawString(colon_x, ry, ":")
+        max_w = (right_col_x - val_x - 16) if idx < 2 else (right_x - val_x)
+        val_clean = val
+        while len(val_clean) > 10 and pdfmetrics.stringWidth(val_clean, fonts["regular"], label_font_size) > max_w:
+            val_clean = val_clean[:-2].rstrip() + "…"
+        c.drawString(val_x, ry, val_clean)
 
-    filas = [["Código", "Descripción del Ítem", "Cant.", "P. Unit.", "Importe"]]
-    for it in cot["detalle_items"]:
-        filas.append(
-            [
-                it["codigo_plato"],
-                it["nombre_plato"],
-                str(it["cantidad"]),
-                f"{it['precio_unitario']:.2f}",
-                f"{it['importe']:.2f}",
-            ]
-        )
-    tabla = Table(filas, colWidths=[68, 255, 45, 75, 80])
-    tabla.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), primary_col),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#D1D5DB")),
-                ("ALIGN", (2, 1), (-1, -1), "RIGHT"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("PADDING", (0, 0), (-1, -1), 6),
-            ]
-        )
-    )
-    story.append(tabla)
-    story.append(Spacer(1, 12))
+    # Columna derecha: CELULAR y SALÓN
+    c.setFont(fonts["bold"], label_font_size)
+    c.drawString(right_col_x, meta_y, "CELULAR:")
+    cel_w = pdfmetrics.stringWidth("CELULAR: ", fonts["bold"], label_font_size)
+    c.setFont(fonts["regular"], label_font_size)
+    c.drawString(right_col_x + cel_w, meta_y, cot.get("telefono_contacto", "").strip())
 
-    igv_pct_label = int(round(float(cot.get("igv_porcentaje", marca.get("igv_porcentaje", 0.18))) * 100))
-    adelanto_pct_label = int(round(float(cot["porcentaje_adelanto"]) * 100))
-    resumen_financiero = Table(
-        [
-            ["Subtotal (sin IGV)", f"{cot['moneda']} {cot['subtotal_sin_igv']:.2f}"],
-            [f"IGV ({igv_pct_label}%)", f"{cot['moneda']} {cot['igv_monto']:.2f}"],
-            ["TOTAL COTIZACIÓN", f"{cot['moneda']} {cot['total_cotizacion']:.2f}"],
-            [f"Adelanto requerido ({adelanto_pct_label}%)", f"{cot['moneda']} {cot['monto_adelanto']:.2f}"],
-            [f"Saldo pendiente ({plazo_horas_adelanto}h antes del evento)", f"{cot['moneda']} {cot['saldo_pendiente']:.2f}"],
-        ],
-        colWidths=[343, 180],
-    )
-    resumen_financiero.setStyle(
-        TableStyle(
-            [
-                ("ALIGN", (1, 0), (1, -1), "RIGHT"),
-                ("FONTNAME", (0, 2), (-1, 2), "Helvetica-Bold"),
-                ("BACKGROUND", (0, 2), (-1, 2), colors.HexColor("#F1F5F9")),
-                ("TEXTCOLOR", (0, 2), (-1, 2), primary_col),
-                ("FONTNAME", (0, 3), (-1, 3), "Helvetica-Bold"),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
-                ("FONTSIZE", (0, 0), (-1, -1), 9.5),
-                ("PADDING", (0, 0), (-1, -1), 6),
-            ]
-        )
-    )
-    story.append(Paragraph("2. Liquidación Económica y Condiciones de Pago", section_style))
-    story.append(resumen_financiero)
-    story.append(Spacer(1, 10))
-    story.append(
-        Paragraph(
-            f"<b>Cuenta de Pago Autorizada:</b> {marca['cuenta_bancaria_default']}<br/>"
-            f"<b>Condición de Confirmación:</b> La reserva del salón <b>{res['salon']}</b> queda confirmada "
-            f"con el abono del adelanto del {adelanto_pct_label}% ({cot['moneda']} {cot['monto_adelanto']:.2f}). "
-            f"El saldo deberá cancelarse como máximo {plazo_horas_adelanto} horas antes de la fecha del evento.",
-            body_style,
-        )
-    )
-    if cot.get("notas_especiales"):
-        story.append(Spacer(1, 8))
-        story.append(Paragraph(f"<b>Notas Especiales:</b> {cot['notas_especiales']}", body_style))
+    c.setFont(fonts["bold"], label_font_size)
+    c.drawString(right_col_x, meta_y - row_step, "SALÓN:")
+    sal_w = pdfmetrics.stringWidth("SALÓN: ", fonts["bold"], label_font_size)
+    c.setFont(fonts["bold"], label_font_size)
+    c.drawString(right_col_x + sal_w, meta_y - row_step, salon_display)
 
-    story.append(Spacer(1, 24))
-    firmas = Table(
-        [
-            ["_______________________________", "_______________________________"],
-            [f"Por {marca['nombre_comercial']}", f"Cliente: {cot['nombre_cliente']}"],
-            [f"RUC: {marca['ruc']}", f"Doc.: {cot['documento_identidad']}"],
-        ],
-        colWidths=[260, 263],
-    )
-    firmas.setStyle(
-        TableStyle(
-            [
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-                ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#4B5563")),
-                ("TOPPADDING", (0, 0), (-1, -1), 3),
-            ]
-        )
-    )
-    story.append(firmas)
+    # Línea divisoria horizontal sólida de ancho completo
+    divider_y = meta_y - (len(meta_left) - 1) * row_step - 9
+    c.setStrokeColor(colors.black)
+    c.setLineWidth(1.6)
+    c.line(left_x, divider_y, right_x, divider_y)
 
-    doc.build(story)
+    # 3. SECCIÓN ALTERNATIVA + VIÑETAS EN NEGRITA
+    cursor_y = divider_y - 20
+    alt_parts = [f"N° {i:02d} ({it['cantidad']})" for i, it in enumerate(cot["detalle_items"], start=1)]
+    alt_heading = f"ALTERNATIVA {' – '.join(alt_parts)}:"
+    _draw_underlined_heading(alt_heading, left_x, cursor_y, fonts["bold"], 13.5, lw=1.1)
+
+    bullets = _extraer_bullets_menu(cot["detalle_items"])
+    bullet_font_size = 13.5 if len(bullets) <= 7 else 11.5
+    bullet_step = 22.0 if len(bullets) <= 6 else (18.0 if len(bullets) <= 9 else 15.5)
+    cursor_y -= 24
+
+    for b_text in bullets:
+        wrapped = _wrap_text_to_width(b_text, fonts["bold"], bullet_font_size, right_x - (left_x + 42))
+        for line_i, line_txt in enumerate(wrapped):
+            if cursor_y < 150:
+                c.showPage()
+                cursor_y = page_h - 42
+            c.setFillColor(colors.black)
+            if line_i == 0:
+                c.setFont(fonts["bold"], bullet_font_size + 1)
+                c.drawString(left_x + 20, cursor_y, "•")
+            c.setFont(fonts["bold"], bullet_font_size)
+            c.drawString(left_x + 36, cursor_y, line_txt)
+            cursor_y -= bullet_step
+
+    # 4. SECCIÓN LIQUIDACIÓN CON GUÍAS DE PUNTOS ALINEADAS
+    cursor_y -= 6
+    if cursor_y < 120:
+        c.showPage()
+        cursor_y = page_h - 42
+
+    _draw_underlined_heading("LIQUIDACIÓN:", left_x, cursor_y, fonts["bold"], 13.5, lw=1.1)
+    cursor_y -= 22
+
+    sym = _simbolo_moneda(cot.get("moneda", "PEN (S/)"))
+    liq_font_size = 13.0
+    liq_step = 21.0
+    amount_x = 526.0
+    dot_w = pdfmetrics.stringWidth(".", fonts["regular"], liq_font_size)
+
+    def _draw_dotted_row(left_text: str, right_text: str, y_pos: float, bold_row: bool = False) -> None:
+        fnt = fonts["bold"] if bold_row else fonts["regular"]
+        c.setFillColor(colors.black)
+        c.setFont(fnt, liq_font_size)
+        c.drawString(left_x, y_pos, left_text)
+        lw_txt = pdfmetrics.stringWidth(left_text, fnt, liq_font_size)
+        dots_start = left_x + lw_txt + 2
+        if dots_start < amount_x - 2:
+            n_dots = max(2, int((amount_x - 1 - dots_start) / max(dot_w, 1.0)))
+            c.setFont(fonts["regular"], liq_font_size)
+            c.drawString(dots_start, y_pos, "." * n_dots)
+        c.setFont(fnt, liq_font_size)
+        c.drawString(amount_x, y_pos, right_text)
+
+    for idx, it in enumerate(cot["detalle_items"], start=1):
+        etiqueta = _etiqueta_corta_liquidacion(it, idx)
+        left_line = f"{it['cantidad']} {etiqueta} x {sym}{it['precio_unitario']:,.2f}"
+        right_line = f"{sym}{it['importe']:,.2f}"
+        _draw_dotted_row(left_line, right_line, cursor_y)
+        cursor_y -= liq_step
+
+    _draw_dotted_row("TOTAL", f"{sym}{cot['total_cotizacion']:,.2f}", cursor_y, bold_row=False)
+    cursor_y -= 34
+
+    # 5. SECCIÓN DETALLES
+    if cursor_y < 76:
+        c.showPage()
+        cursor_y = page_h - 42
+
+    _draw_underlined_heading("DETALLES:", left_x, cursor_y, fonts["bold"], 13.5, lw=1.1)
+    cursor_y -= 22
+
+    notas_raw = (cot.get("notas_especiales") or "").strip()
+    if notas_raw:
+        raw_lines = [ln.strip().upper() for ln in notas_raw.splitlines() if ln.strip()]
+    else:
+        raw_lines = [
+            f"SEDE: {res['sede_nombre'].upper()} ({res.get('sede_direccion', '').upper()})",
+            f"ADELANTO ({int(round(cot['porcentaje_adelanto'] * 100))}%): {sym}{cot['monto_adelanto']:,.2f} — SALDO ({plazo_horas_adelanto}H ANTES): {sym}{cot['saldo_pendiente']:,.2f}",
+            f"CUENTA DE PAGO: {marca['cuenta_bancaria_default'].upper()}",
+        ]
+
+    det_font_size = 13.0
+    det_step = 20.5
+    for rline in raw_lines:
+        for wline in _wrap_text_to_width(rline, fonts["regular"], det_font_size, right_x - left_x):
+            if cursor_y < 40:
+                c.showPage()
+                cursor_y = page_h - 42
+            c.setFillColor(colors.black)
+            c.setFont(fonts["regular"], det_font_size)
+            c.drawString(left_x, cursor_y, wline)
+            cursor_y -= det_step
+
+    # 6. PIE CONTRACTUAL DISCRETO (CONSERVA BRANDING, RUC, ID COTIZACIÓN, ADELANTO Y CUENTA)
+    adelanto_pct = int(round(float(cot["porcentaje_adelanto"]) * 100))
+    footer_y = 14.0
+    c.setStrokeColor(primary_col)
+    c.setLineWidth(0.75)
+    c.line(left_x, footer_y + 11, right_x, footer_y + 11)
+    c.setFillColor(colors.HexColor("#4B5563"))
+    c.setFont(fonts["regular"], 8.0)
+    footer_txt = (
+        f"{marca['nombre_comercial']}  •  RUC: {marca['ruc']}  •  ID: {id_cotizacion}  •  "
+        f"Adelanto ({adelanto_pct}%): {sym}{cot['monto_adelanto']:,.2f} | Saldo ({plazo_horas_adelanto}h antes): {sym}{cot['saldo_pendiente']:,.2f}  •  "
+        f"Pago: {marca['cuenta_bancaria_default']}"
+    )
+    max_footer_w = right_x - left_x
+    while len(footer_txt) > 20 and pdfmetrics.stringWidth(footer_txt, fonts["regular"], 8.0) > max_footer_w:
+        footer_txt = footer_txt[:-2].rstrip() + "…"
+    c.drawString(left_x, footer_y, footer_txt)
+
+    c.save()
     cot["estado"] = "CONTRATO_EMITIDO"
     cot["plazo_horas_adelanto"] = int(plazo_horas_adelanto)
     cot["pdf_contrato_path"] = str(pdf_path.resolve())

@@ -57,6 +57,7 @@ class MarcaCreate(BaseModel):
     moneda: str = Field(default="PEN (S/)")
     cuenta_bancaria_default: str = Field(default="BCP Soles 570-99887766-0-01")
     telefono_central: str = Field(default="944000111")
+    logo_path: str = Field(default="")
 
 
 class SedeCreate(BaseModel):
@@ -82,6 +83,7 @@ class CotizacionRequest(BaseModel):
     cantidad_comensales: int = Field(..., gt=0)
     items_solicitados: List[Dict[str, Any]]
     notas_especiales: str = ""
+    motivo_evento: str = ""
 
 
 class DisponibilidadRequest(BaseModel):
@@ -177,19 +179,25 @@ def seed_demo() -> Dict[str, Any]:
         platos_json=[
             {
                 "codigo_plato": "CUB-001",
-                "nombre_plato": "Cubierto #01 (Causita, Asado de Res, Chicha)",
-                "categoria": "Cubierto Corporativo",
-                "precio_unitario": 52.50,
-            },
-            {
-                "codigo_plato": "CUB-003",
-                "nombre_plato": "Cubierto #03 (Pisco Sour, Leche de Tigre, Cabrito, Chicha)",
+                "nombre_plato": "Cubierto #01 (Pisco Sour; Leche de Tigre Copa de 6 oz.; Cabrito con Arroz, Frijol, Yuca Sancochada; Vaso de Chicha Morada)",
                 "categoria": "Cubierto Corporativo",
                 "precio_unitario": 55.50,
             },
             {
+                "codigo_plato": "CUB-002",
+                "nombre_plato": "Cubierto #02 (Pisco Sour; Ocopa; Lechón de Cerdo al Horno con Arroz al Perejil y Puré de Papas; Vaso de Chicha Morada)",
+                "categoria": "Cubierto Corporativo",
+                "precio_unitario": 53.50,
+            },
+            {
+                "codigo_plato": "CUB-003",
+                "nombre_plato": "Cubierto #03 (Pisco Sour; Causita Norteña; Asado de Res con Puré y Arroz; Vaso de Chicha Morada)",
+                "categoria": "Cubierto Corporativo",
+                "precio_unitario": 52.50,
+            },
+            {
                 "codigo_plato": "CUB-010",
-                "nombre_plato": "Cubierto #10 (Cerdo Adobado, Cabrito, Chicha)",
+                "nombre_plato": "Cubierto #10 (Pisco Sour; Leche de Tigre; Cerdo Adobado y Cabrito; Vaso de Chicha Morada)",
                 "categoria": "Cubierto Corporativo",
                 "precio_unitario": 67.50,
             },

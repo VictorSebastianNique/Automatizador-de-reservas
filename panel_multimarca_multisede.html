@@ -322,12 +322,34 @@
             </div>
           </div>
           <div class="field">
-            <label>Ítem de la Carta (aislado por marca activa)</label>
-            <select id="autoPlato"></select>
+            <label>Motivo del evento</label>
+            <input id="autoMotivo" placeholder="Ej. Cena Corporativa Clínica Sánchez Ferrer / SANNA" value="Almuerzo Corporativo">
+          </div>
+          <div class="grid-2-tight">
+            <div class="field">
+              <label>Alternativa N° 01 (Plato de la Carta)</label>
+              <select id="autoPlato"></select>
+            </div>
+            <div class="field">
+              <label>Cant. Alternativa N° 01</label>
+              <input id="autoPax1" type="number" value="15" min="1" oninput="syncTotalPax()">
+            </div>
+          </div>
+          <div class="grid-2-tight">
+            <div class="field">
+              <label>Alternativa N° 02 (Opcional)</label>
+              <select id="autoPlato2"></select>
+            </div>
+            <div class="field">
+              <label>Cant. Alternativa N° 02 (0 = sin Alt. 2)</label>
+              <input id="autoPax2" type="number" value="0" min="0" oninput="syncTotalPax()">
+            </div>
           </div>
           <div class="field">
-            <label>Notas especiales (opcional)</label>
-            <input id="autoNotas" placeholder="Ej. Mesa decorada, menú vegetariano adicional">
+            <label>Detalles del evento (aparecen en sección DETALLES del PDF)</label>
+            <textarea id="autoNotas" rows="3" placeholder="PLATO BASE DORADO, MÚSICA DE FONDO&#10;MESA PRINCIPAL POR DEFINIR&#10;MICRÓFONO INALÁMBRICO. MESA DE APOYO">PLATO BASE DORADO, MÚSICA DE FONDO
+MESA PRINCIPAL POR DEFINIR
+MICRÓFONO INALÁMBRICO. MESA DE APOYO</textarea>
           </div>
           <div class="actions-row">
             <button onclick="paso1Cotizar()">1. Generar Cotización</button>
@@ -592,9 +614,15 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
           cats.map(c => `<option value="${c}">${c}</option>`).join('');
       }
 
-      document.getElementById('autoPlato').innerHTML = state.carta.map(p =>
+      const optsHtml = state.carta.map(p =>
         `<option value="${p.codigo_plato}">[${p.codigo_plato}] ${p.nombre_plato} — ${brand.moneda} ${Number(p.precio_unitario).toFixed(2)}</option>`
       ).join('') || '<option value="">Sin platos en la carta</option>';
+      document.getElementById('autoPlato').innerHTML = optsHtml;
+      document.getElementById('autoPlato2').innerHTML =
+        `<option value="">— Ninguna (solo Alternativa N° 01) —</option>` +
+        state.carta.map(p =>
+          `<option value="${p.codigo_plato}">[${p.codigo_plato}] ${p.nombre_plato} — ${brand.moneda} ${Number(p.precio_unitario).toFixed(2)}</option>`
+        ).join('');
 
       document.getElementById('cartaTableBody').innerHTML = state.carta.map(p =>
         `<tr>
@@ -650,17 +678,31 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
       }
     }
 
+    function syncTotalPax() {
+      const p1 = parseInt(document.getElementById('autoPax1').value, 10) || 0;
+      const p2 = parseInt(document.getElementById('autoPax2').value, 10) || 0;
+      document.getElementById('autoPax').value = Math.max(1, p1 + p2);
+    }
+
     async function paso1Cotizar() {
       if (!state.activeBrandId) return;
       const out = document.getElementById('autoOutput');
       const hitl = document.getElementById('hitlControls');
-      const codigo = document.getElementById('autoPlato').value;
-      if (!codigo) {
+      const codigo1 = document.getElementById('autoPlato').value;
+      if (!codigo1) {
         out.innerHTML = `<div class="summary-box error">Esta marca aún no tiene platos en su carta. Sube su CSV en la pestaña 3.</div>`;
         return;
       }
       try {
-        const pax = parseInt(document.getElementById('autoPax').value, 10) || 1;
+        const cant1 = parseInt(document.getElementById('autoPax1').value, 10) || parseInt(document.getElementById('autoPax').value, 10) || 1;
+        const codigo2 = document.getElementById('autoPlato2').value;
+        const cant2 = parseInt(document.getElementById('autoPax2').value, 10) || 0;
+        const items = [{ codigo_plato: codigo1, cantidad: cant1 }];
+        if (codigo2 && cant2 > 0) {
+          items.push({ codigo_plato: codigo2, cantidad: cant2 });
+        }
+        const totalPax = items.reduce((acc, it) => acc + it.cantidad, 0);
+        document.getElementById('autoPax').value = totalPax;
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/cotizaciones`, {
           method: 'POST',
           body: JSON.stringify({
@@ -668,8 +710,9 @@ PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</te
             nombre_cliente: document.getElementById('autoCliente').value.trim(),
             documento_identidad: document.getElementById('autoDoc').value.trim(),
             telefono_contacto: document.getElementById('autoTel').value.trim(),
-            cantidad_comensales: pax,
-            items_solicitados: [{ codigo_plato: codigo, cantidad: pax }],
+            cantidad_comensales: totalPax,
+            items_solicitados: items,
+            motivo_evento: document.getElementById('autoMotivo').value.trim(),
             notas_especiales: document.getElementById('autoNotas').value.trim(),
           }),
         });
