@@ -3,648 +3,1280 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plataforma Multimarca &amp; Multisede — Deep Agent + FastMCP</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <title>ADREDI Solutions — Plataforma Multimarca &amp; Reservas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    /* ============================================================
+       ADREDI SOLUTIONS — PREMIUM DESIGN SYSTEM
+       Fuentes: Outfit (títulos), Inter (cuerpo)
+       ============================================================ */
     :root {
-      --brand-primary: #7A0C0C;
-      --brand-accent: #B45309;
-      --bg: #F8FAFC;
-      --surface: #FFFFFF;
-      --border: #E2E8F0;
-      --text: #0F172A;
-      --muted: #475569;
-      --ok: #15803D;
-      --err: #B91C1C;
+      --bg-color:         #0f172a;
+      --bg-gradient:      radial-gradient(ellipse at top left, #1e293b 0%, #0f172a 50%, #020617 100%);
+      --surface-color:    rgba(255, 255, 255, 0.04);
+      --surface-solid:    #111827;
+      --surface-hover:    rgba(255, 255, 255, 0.08);
+      --surface-active:   rgba(255, 255, 255, 0.12);
+
+      --text-primary:     #f0f4ff;
+      --text-secondary:   #8b9cc8;
+      --text-muted:       #5a6b8c;
+
+      --primary-color:    #ff6b2b;
+      --primary-hover:    #ff5511;
+      --primary-glow:     rgba(255, 107, 43, 0.35);
+      --primary-subtle:   rgba(255, 107, 43, 0.12);
+
+      --brand-accent:     #7A0C0C;
+
+      --success-color:    #10d990;
+      --success-hover:    #0cbf7c;
+      --success-glow:     rgba(16, 217, 144, 0.35);
+      --success-subtle:   rgba(16, 217, 144, 0.10);
+
+      --danger-color:     #ff4d6d;
+      --danger-hover:     #e63556;
+      --danger-glow:      rgba(255, 77, 109, 0.30);
+      --danger-bg:        rgba(255, 77, 109, 0.10);
+      --danger-hover-bg:  rgba(255, 77, 109, 0.20);
+
+      --warning-color:    #fbbf24;
+      --warning-bg:       rgba(251, 191, 36, 0.12);
+
+      --info-color:       #38bdf8;
+      --info-bg:          rgba(56, 189, 248, 0.10);
+
+      --border-color:     rgba(255, 255, 255, 0.08);
+      --border-hover:     rgba(255, 255, 255, 0.16);
+      --border-active:    rgba(255, 107, 43, 0.50);
+
+      --shadow-sm:        0 2px 8px rgba(0, 0, 0, 0.30);
+      --shadow-md:        0 8px 24px rgba(0, 0, 0, 0.40);
+      --shadow-lg:        0 20px 48px rgba(0, 0, 0, 0.50);
+      --glow-primary:     0 0 24px var(--primary-glow);
+      --glow-success:     0 0 24px var(--success-glow);
+
+      --border-radius-xs: 6px;
+      --border-radius-sm: 10px;
+      --border-radius:    14px;
+      --border-radius-lg: 20px;
+      --border-radius-full: 9999px;
+
+      --glass-bg:         rgba(255, 255, 255, 0.05);
+      --glass-border:     rgba(255, 255, 255, 0.10);
+      --glass-blur:       blur(12px);
+
+      --top-nav-bg:       rgba(15, 23, 42, 0.78);
+      --top-nav-shadow:   0 4px 24px rgba(0, 0, 0, 0.25);
+
+      --transition:       all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --transition-bounce: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    *, *::before, *::after { box-sizing: border-box; }
+
+    [data-theme="light"] {
+      --bg-color:         #f4f5fa;
+      --bg-gradient:      radial-gradient(ellipse at top left, #eef2ff 0%, #f4f5fa 60%, #ede9f7 100%);
+      --surface-color:    rgba(255, 255, 255, 0.82);
+      --surface-solid:    #ffffff;
+      --surface-hover:    rgba(255, 255, 255, 0.96);
+      --surface-active:   rgba(255, 107, 43, 0.06);
+
+      --text-primary:     #1a1f36;
+      --text-secondary:   #5a6484;
+      --text-muted:       #8490ad;
+
+      --primary-color:    #f05e1c;
+      --primary-hover:    #d44f10;
+      --primary-glow:     rgba(240, 94, 28, 0.25);
+      --primary-subtle:   rgba(240, 94, 28, 0.08);
+
+      --top-nav-bg:       rgba(255, 255, 255, 0.86);
+      --top-nav-shadow:   0 4px 24px rgba(0, 0, 0, 0.05);
+
+      --success-color:    #059669;
+      --success-hover:    #047857;
+      --success-glow:     rgba(5, 150, 105, 0.25);
+      --success-subtle:   rgba(5, 150, 105, 0.08);
+
+      --danger-color:     #dc2626;
+      --danger-hover:     #b91c1c;
+      --danger-glow:      rgba(220, 38, 38, 0.20);
+      --danger-bg:        rgba(220, 38, 38, 0.08);
+      --danger-hover-bg:  rgba(220, 38, 38, 0.15);
+
+      --warning-color:    #d97706;
+      --warning-bg:       rgba(217, 119, 6, 0.10);
+
+      --info-color:       #0284c7;
+      --info-bg:          rgba(2, 132, 199, 0.08);
+
+      --border-color:     rgba(0, 0, 0, 0.08);
+      --border-hover:     rgba(0, 0, 0, 0.16);
+      --border-active:    rgba(240, 94, 28, 0.40);
+
+      --shadow-sm:        0 2px 8px rgba(0, 0, 0, 0.07);
+      --shadow-md:        0 8px 24px rgba(0, 0, 0, 0.10);
+      --shadow-lg:        0 20px 48px rgba(0, 0, 0, 0.12);
+      --glow-primary:     0 4px 20px var(--primary-glow);
+      --glow-success:     0 4px 20px var(--success-glow);
+
+      --glass-bg:         rgba(255, 255, 255, 0.72);
+      --glass-border:     rgba(0, 0, 0, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg-color);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      transition: background-color 0.4s ease, color 0.4s ease;
     }
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      border-top: 4px solid var(--brand-primary);
-      padding: 14px 28px;
+    h1, h2, h3, h4 {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    /* Scrollbar ADREDI */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* ============================================================
+       TOP NAV (Glassmorphism ADREDI PageHeader)
+       ============================================================ */
+    .top-nav {
+      background: var(--top-nav-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 0.85rem 1.75rem;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      transition: border-color 0.2s ease;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: var(--top-nav-shadow);
+      flex-wrap: wrap;
     }
-    .brand-header h1 {
-      margin: 0;
-      font-size: 20px;
-      color: var(--brand-primary);
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
-    .brand-header p {
-      margin: 2px 0 0 0;
-      font-size: 12.5px;
-      color: var(--muted);
+    .brand-icon-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px var(--primary-glow);
+      border: 1px solid rgba(255, 107, 43, 0.4);
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .brand-switcher {
+    .brand-icon-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .header-title-row {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .status-pill {
+    .header-title-row h1 {
+      font-size: clamp(1.05rem, 2.2vw, 1.38rem);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .header-sub {
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success-color);
+      box-shadow: 0 0 8px var(--success-color);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .status-dot.offline { background: var(--danger-color); box-shadow: 0 0 8px var(--danger-color); }
+    .brand-color-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
+      padding: 0.16rem 0.65rem;
+      border-radius: var(--border-radius-full);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--brand-accent);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.25);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--border-radius-full);
+      border: 1px solid var(--border-color);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
       font-weight: 600;
-      background: #F1F5F9;
-      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Inter', sans-serif;
     }
-    .status-pill.online { background: #DCFCE7; color: var(--ok); }
-    .status-pill.offline { background: #FEE2E2; color: var(--err); }
-    select, input, textarea {
-      font-family: inherit;
-      font-size: 13.5px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #FFFFFF;
-      color: var(--text);
+    .theme-toggle:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+      box-shadow: 0 0 12px var(--primary-subtle);
+      transform: translateY(-1px);
+    }
+
+    /* ============================================================
+       LAYOUT SHELL (Admin Sidebar + Main Content)
+       ============================================================ */
+    .app-shell {
+      display: flex;
+      gap: 1.5rem;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem 1.75rem 3rem;
+      align-items: flex-start;
+    }
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      position: sticky;
+      top: 86px;
+    }
+    .sidebar-section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0.5rem 0.4rem 0.2rem;
+    }
+    .sidebar-btn {
       width: 100%;
+      justify-content: flex-start !important;
+      padding: 0.72rem 1rem !important;
+      font-size: 0.85rem !important;
     }
-    input[type="checkbox"] { width: auto; }
-    .brand-switcher select { width: auto; }
-    button, a.btn {
+    .sidebar-brand-card {
+      margin-top: 0.8rem;
+      padding: 1rem;
+      border-radius: var(--border-radius);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1090;
+    }
+    .mobile-menu-btn { display: none; }
+    .main-area { flex: 1; min-width: 0; }
+    .panel { display: none; animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .panel.active { display: block; }
+
+    /* ============================================================
+       GLASS CARDS & SUB-PANELS
+       ============================================================ */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--border-radius);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-hover);
+    }
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+    .card-title svg { color: var(--primary-color); flex-shrink: 0; }
+    .sub-box {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-sm);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .sub-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 0.75rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      flex-wrap: wrap;
+    }
+
+    /* Grid utilities */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+    .grid-2-tight { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .grid-3-tight { display: grid; grid-template-columns: 2fr 90px auto; gap: 0.65rem; align-items: end; }
+    .grid-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .stat-card {
+      padding: 1rem 1.15rem;
+      border-radius: var(--border-radius);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); font-weight: 600; }
+    .stat-value { font-family: 'Outfit', sans-serif; font-size: 1.45rem; font-weight: 800; color: var(--text-primary); }
+
+    /* ============================================================
+       BUTTONS (ADREDI Shimmer + Bounce)
+       ============================================================ */
+    .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      font-family: inherit;
-      font-size: 13px;
+      padding: 0.62rem 1.15rem;
+      border-radius: var(--border-radius-sm);
+      font-family: 'Inter', sans-serif;
       font-weight: 600;
-      padding: 8px 13px;
-      border-radius: 6px;
-      border: none;
+      font-size: 0.85rem;
       cursor: pointer;
+      transition: var(--transition-bounce);
+      border: none;
+      gap: 0.45rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
       text-decoration: none;
-      background: var(--brand-primary);
-      color: #FFFFFF;
-      transition: opacity 0.15s ease, background 0.2s ease;
     }
-    button:hover, a.btn:hover { opacity: 0.92; }
-    button.accent { background: var(--brand-accent); }
-    button.secondary, a.btn.secondary {
-      background: #FFFFFF;
-      color: var(--text);
-      border: 1px solid var(--border);
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.14) 50%, transparent 60%);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
     }
-    button.danger-ghost {
-      background: transparent;
-      color: var(--err);
-      padding: 4px 8px;
-      font-size: 12px;
-      border: 1px solid #FECACA;
+    .btn:hover::after { transform: translateX(100%); }
+    .btn:active { transform: scale(0.96) !important; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px var(--primary-glow);
     }
-    .container {
-      max-width: 1220px;
-      margin: 22px auto;
-      padding: 0 20px 56px;
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 8px 24px var(--primary-glow); transform: translateY(-2px); }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success-color) 0%, var(--success-hover) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px var(--success-glow);
     }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-      flex-wrap: wrap;
+    .btn-success:hover:not(:disabled) { box-shadow: 0 8px 28px var(--success-glow); transform: translateY(-2px); }
+
+    .btn-outline {
+      background: var(--surface-color);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
     }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border-radius: 6px 6px 0 0;
-      padding: 10px 16px;
-      border-bottom: 3px solid transparent;
+    .btn-outline:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-hover); transform: translateY(-1px); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-color);
+      border: 1px solid rgba(255, 77, 109, 0.25);
     }
-    .tab-btn.active {
-      color: var(--brand-primary);
-      border-bottom-color: var(--brand-primary);
-      background: var(--surface);
+    .btn-danger:hover:not(:disabled) { background: var(--danger-hover-bg); box-shadow: 0 4px 16px var(--danger-glow); transform: translateY(-1px); }
+
+    .btn-warning {
+      background: var(--warning-bg);
+      color: var(--warning-color);
+      border: 1px solid rgba(251, 191, 36, 0.35);
     }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 18px;
-      align-items: start;
-    }
-    .grid-2-tight {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .grid-3-tight {
-      display: grid;
-      grid-template-columns: 2fr 1fr auto;
-      gap: 8px;
-      align-items: end;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px;
-    }
-    .card h2 {
-      margin: 0 0 12px 0;
-      font-size: 15.5px;
-      color: var(--brand-primary);
-    }
-    .sub-box {
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 13px;
-      margin-bottom: 14px;
-    }
-    .sub-box h3 {
-      margin: 0 0 8px 0;
-      font-size: 13.5px;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .field {
-      margin-bottom: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    table {
+    .btn-warning:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.78rem; }
+
+    /* ============================================================
+       INPUTS & SELECTS (with ADREDI Dark/Light <option> fix)
+       ============================================================ */
+    .field { margin-bottom: 0.85rem; display: flex; flex-direction: column; gap: 0.32rem; }
+    .field label { font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.01em; }
+    .input, select, input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="file"], textarea {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-top: 6px;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      transition: var(--transition);
+      outline: none;
     }
-    th, td {
-      text-align: left;
-      padding: 7px 8px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
+    .input:focus, select:focus, input:focus, textarea:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px var(--primary-subtle), var(--shadow-sm);
+      background: var(--surface-hover);
     }
-    th {
-      color: var(--muted);
-      font-size: 11px;
-      text-transform: uppercase;
-    }
+    .input::placeholder, input::placeholder, textarea::placeholder { color: var(--text-muted); }
+    input[type="checkbox"] { width: auto; accent-color: var(--primary-color); }
+    input[type="color"] { width: 100%; height: 40px; padding: 4px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color); background: var(--glass-bg); cursor: pointer; }
+    select option { background-color: #111827; color: #f0f4ff; }
+    [data-theme="light"] select option { background-color: #ffffff; color: #1a1f36; }
+
+    /* ============================================================
+       BADGES & TABLES
+       ============================================================ */
     .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: #F1F5F9;
-      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.18rem 0.58rem;
+      border-radius: var(--border-radius-full);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--surface-hover);
+      color: var(--text-secondary);
     }
-    .badge.custom { background: #FEF3C7; color: #92400E; }
-    .badge.extra { background: #E0F2FE; color: #075985; }
+    .badge-primary { background: var(--primary-subtle); color: var(--primary-color); }
+    .badge-success { background: var(--success-subtle); color: var(--success-color); }
+    .badge-danger  { background: var(--danger-bg); color: var(--danger-color); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-color); }
+    .badge-info    { background: var(--info-bg); color: var(--info-color); }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 0.68rem 0.7rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+    th { color: var(--text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    tr:hover td { background: var(--surface-color); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      background: var(--surface-hover);
+      color: var(--primary-color);
+    }
+
+    /* Summary & Highlight Banners */
+    .summary-box {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary-color);
+      padding: 0.95rem 1.1rem;
+      border-radius: var(--border-radius-sm);
+      margin-top: 0.9rem;
+      font-size: 0.85rem;
+    }
+    .summary-box.ok { border-left-color: var(--success-color); background: var(--success-subtle); }
+    .summary-box.error { border-left-color: var(--danger-color); background: var(--danger-bg); color: var(--danger-color); }
     .price-banner {
-      background: #FFFBEB;
-      border: 1px solid #FCD34D;
-      border-radius: 6px;
-      padding: 10px 12px;
-      margin: 8px 0;
-      font-size: 13px;
+      background: var(--primary-subtle);
+      border: 1px solid var(--border-active);
+      border-radius: var(--border-radius-sm);
+      padding: 0.9rem 1.1rem;
+      margin: 0.75rem 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 0.6rem;
     }
-    .price-banner strong { font-size: 15px; color: var(--brand-primary); }
-    .summary-box {
-      background: #F8FAFC;
-      border-left: 4px solid var(--brand-primary);
-      padding: 13px;
-      border-radius: 4px;
-      margin-top: 12px;
-      font-size: 13.5px;
+    .price-banner .big-price {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-color);
     }
-    .summary-box.error { border-left-color: var(--err); background: #FEF2F2; color: var(--err); }
-    .summary-box.ok { border-left-color: var(--ok); background: #F0FDF4; }
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .hitl-card {
-      border: 1px dashed var(--brand-accent);
-      background: #FFFBEB;
-      border-radius: 6px;
-      padding: 12px;
-      margin-top: 12px;
-      font-size: 13px;
-    }
+
+    /* ============================================================
+       CHAT SUPERVISOR
+       ============================================================ */
     .chat-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #F8FAFC;
-      height: 360px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      background: var(--surface-color);
+      height: 390px;
       overflow-y: auto;
-      padding: 14px;
+      padding: 1rem;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 0.75rem;
     }
     .chat-msg {
       max-width: 85%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13.5px;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
       white-space: pre-wrap;
+      animation: fadeIn 0.25s ease;
     }
-    .chat-msg.user { align-self: flex-end; background: var(--brand-primary); color: #FFFFFF; }
-    .chat-msg.agent { align-self: flex-start; background: #FFFFFF; border: 1px solid var(--border); }
-    .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
-    .chat-input-row input { flex: 1; }
-    .todo-list { margin: 8px 0 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+      color: #fff;
+      box-shadow: 0 4px 14px var(--primary-glow);
+    }
+    .chat-msg.agent {
+      align-self: flex-start;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+    .chat-input-row { display: flex; gap: 0.6rem; margin-top: 0.85rem; }
+
+    /* ============================================================
+       ADREDI PREMIUM GLASS MODALS & ALERT SYSTEM
+       ============================================================ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 99990;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease forwards; }
+    .premium-glass-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: var(--border-radius-lg);
+      padding: 1.75rem;
+      position: relative;
+      background: rgba(16, 24, 39, 0.88);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    [data-theme="light"] .premium-glass-modal {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(0, 0, 0, 0.10);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.18), inset 0 1px 1px #ffffff;
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    .modal-close-btn:hover { background: var(--danger-bg); color: var(--danger-color); border-color: var(--danger-color); }
+
+    /* Alert Modal (clone of AlertContext.jsx) */
+    #alertOverlay { z-index: 999999; }
+    .alert-icon-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      margin-bottom: 1.25rem;
+      animation: checkPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* ============================================================
+       ANIMATIONS
+       ============================================================ */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(26px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes checkPop {
+      0% { transform: scale(0) rotate(-40deg); opacity: 0; }
+      60% { transform: scale(1.15) rotate(0deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 1080px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .mobile-menu-btn { display: inline-flex; }
+      .app-shell { padding: 1rem; }
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        width: 270px;
+        z-index: 1100;
+        background: var(--surface-solid);
+        border-right: 1px solid var(--glass-border);
+        padding: 1.25rem 1rem;
+        transform: translateX(-105%);
+        transition: transform 0.28s ease;
+        overflow-y: auto;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .grid-3-tight { grid-template-columns: 1fr; }
+      .grid-2-tight { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-header">
-      <h1 id="activeBrandTitle">Cargando plataforma...</h1>
-      <p id="activeBrandMeta">Plataforma Multimarca &amp; Multisede &bull; Supervisor Deep Agent + FastMCP</p>
+  <!-- ============================================================
+       TOP NAV (ADREDI PageHeader)
+       ============================================================ -->
+  <header class="top-nav">
+    <div class="brand-left">
+      <button class="btn btn-outline btn-sm mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menú">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand-icon-wrap">
+        <img src="/static/adredi-icon.png" alt="ADREDI Solutions" onerror="this.style.display='none'">
+      </div>
+      <div>
+        <div class="header-title-row">
+          <h1>ADREDI Solutions</h1>
+          <span id="brandColorChip" class="brand-color-chip">Cargando...</span>
+        </div>
+        <div class="header-sub">
+          <span id="apiDot" class="status-dot"></span>
+          <span id="activeBrandMeta">Conectando con FastMCP + Deep Agent...</span>
+        </div>
+      </div>
     </div>
-    <div class="brand-switcher">
-      <span id="apiStatus" class="status-pill">Conectando API...</span>
-      <label for="brandSelect" style="font-size:12.5px;font-weight:600;color:var(--muted);">Marca activa:</label>
-      <select id="brandSelect"></select>
-      <button class="secondary" onclick="cargarDemoSeed()">Cargar Demo Oficial</button>
-      <button class="secondary" onclick="switchTab('tab-onboarding')">+ Marca / Ambientes / CSV</button>
+
+    <div class="nav-actions">
+      <select id="brandSelect" class="input" style="width:auto;min-width:215px;padding:0.5rem 0.85rem;"></select>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modalNewBrand')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nueva Marca
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="cargarDemoSeed()">Cargar Demo</button>
+      <button id="themeToggleBtn" class="theme-toggle" onclick="toggleTheme()">
+        <span id="themeIcon">☀️</span> <span id="themeLabel">Modo Claro</span>
+      </button>
     </div>
   </header>
 
-  <main class="container">
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="tab-auto" onclick="switchTab('tab-auto')">1. Cotizar, Personalizar Cubiertos &amp; Contrato PDF</button>
-      <button class="tab-btn" data-tab="tab-carta" onclick="switchTab('tab-carta')">2. Carta Predefinida, Componentes y Agenda</button>
-      <button class="tab-btn" data-tab="tab-onboarding" onclick="switchTab('tab-onboarding')">3. Marcas, Ambientes (Salones) y Carga CSV</button>
-      <button class="tab-btn" data-tab="tab-chat" onclick="switchTab('tab-chat')">4. Chat Supervisor Deep Agent</button>
-    </nav>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <!-- TAB 1: COTIZADOR MULTI-PLATO + CUBIERTO PERSONALIZADO + HITL + PDF -->
-    <section id="tab-auto" class="panel active">
-      <div class="grid-2">
-        <!-- COLUMNA IZQUIERDA: DATOS DE RESERVA + SELECTOR DE PLATOS Y CUBIERTO PERSONALIZADO -->
-        <div class="card">
-          <h2>Paso 1 &middot; Local, Ambiente y Datos del Evento</h2>
-          <div class="grid-2-tight">
-            <div class="field">
-              <label>Local / Sede de la marca</label>
-              <select id="autoSede" onchange="renderSalones()"></select>
-            </div>
-            <div class="field">
-              <label>Ambiente / Salón (<span id="ambientesCount">0</span> disponibles)</label>
-              <select id="autoSalon"></select>
-            </div>
-          </div>
-          <div class="field">
-            <label>Atención / Cliente</label>
-            <input id="autoCliente" value="Sra. María Vásquez / Deyner Ocas">
-          </div>
-          <div class="grid-2-tight">
-            <div class="field">
-              <label>DNI / RUC</label>
-              <input id="autoDoc" value="20600112233">
-            </div>
-            <div class="field">
-              <label>Celular</label>
-              <input id="autoTel" value="973 415 533">
-            </div>
-          </div>
-          <div class="field">
-            <label>Motivo del evento</label>
-            <input id="autoMotivo" value="Cena Corporativa Clínica Sánchez Ferrer / SANNA">
-          </div>
-          <div class="grid-2-tight">
-            <div class="field">
-              <label>Fecha del evento</label>
-              <input id="autoFecha" type="date" value="2026-12-12">
-            </div>
-            <div class="field">
-              <label>Comensales totales (auto por cubiertos)</label>
-              <input id="autoPax" type="number" value="0" min="1">
-            </div>
-          </div>
-          <div class="grid-2-tight">
-            <div class="field">
-              <label>Hora inicio</label>
-              <input id="autoHoraInicio" type="time" value="12:00">
-            </div>
-            <div class="field">
-              <label>Hora fin</label>
-              <input id="autoHoraFin" type="time" value="17:00">
-            </div>
-          </div>
+  <!-- ============================================================
+       APP SHELL: SIDEBAR + MAIN AREA
+       ============================================================ -->
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-label">Operación de Reservas</div>
+      <button class="btn btn-primary sidebar-btn" data-tab="tab-auto" onclick="switchTab('tab-auto')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Cotizar &amp; Reservar
+      </button>
+      <button class="btn btn-outline sidebar-btn" data-tab="tab-carta" onclick="switchTab('tab-carta')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        Carta y Componentes
+      </button>
+      <button class="btn btn-outline sidebar-btn" data-tab="tab-agenda" onclick="switchTab('tab-agenda')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Agenda de Reservas
+      </button>
 
-          <!-- SELECTOR A: CUBIERTOS PREDEFINIDOS -->
-          <div class="sub-box">
-            <h3><span>A. Seleccionar Cubiertos / Platos Predefinidos</span> <span class="badge">Uno o varios</span></h3>
-            <div class="grid-3-tight">
-              <div class="field" style="margin-bottom:0;">
-                <label>Cubierto / Plato de la Proforma</label>
-                <select id="selectPredefinido"></select>
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Cantidad</label>
-                <input id="qtyPredefinido" type="number" value="25" min="1">
-              </div>
-              <button type="button" onclick="agregarPredefinido()">+ Agregar</button>
-            </div>
-          </div>
+      <div class="sidebar-section-label">Configuración Multi-Tenant</div>
+      <button class="btn btn-outline sidebar-btn" data-tab="tab-locales" onclick="switchTab('tab-locales')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Locales y Ambientes
+      </button>
+      <button class="btn btn-outline sidebar-btn" data-tab="tab-csv" onclick="switchTab('tab-csv')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar CSV
+      </button>
+      <button class="btn btn-outline sidebar-btn" data-tab="tab-chat" onclick="switchTab('tab-chat')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Supervisor Deep Agent
+      </button>
 
-          <!-- SELECTOR B: ARMADOR DE CUBIERTO PERSONALIZADO -->
-          <div class="sub-box" style="border-color:#FCD34D;background:#FFFDF5;">
-            <h3>
-              <span>B. Armar Cubierto Personalizado (por Componentes)</span>
-              <label style="font-size:11.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:4px;">
-                <input type="checkbox" id="soloNinosCheck" onchange="renderSelectoresComponentes()"> Solo apto niños
-              </label>
-            </h3>
-            <div id="customBuilderBody">
-              <div class="grid-2-tight">
-                <div class="field">
-                  <label>1. Aperitivo</label>
-                  <select id="compAperitivo" onchange="recalcularPreviewPersonalizado()"></select>
-                </div>
-                <div class="field">
-                  <label>2. Entrada</label>
-                  <select id="compEntrada" onchange="recalcularPreviewPersonalizado()"></select>
-                </div>
+      <div class="sidebar-brand-card" id="sidebarBrandSummary">
+        <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">Tenant Activo</div>
+        <div>Cargando datos...</div>
+      </div>
+      <a class="btn btn-outline btn-sm" style="margin-top:0.4rem;width:100%;" href="/docs" target="_blank" rel="noopener">
+        API Swagger (/docs)
+      </a>
+    </aside>
+
+    <main class="main-area">
+      <!-- KPI STRIP -->
+      <div class="grid-stats">
+        <div class="stat-card">
+          <span class="stat-label">Locales / Ambientes</span>
+          <span class="stat-value" id="statLocales">0 / 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Carta Predefinida</span>
+          <span class="stat-value" id="statCarta">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Componentes a Medida</span>
+          <span class="stat-value" id="statComponentes">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Reservas Confirmadas</span>
+          <span class="stat-value" id="statReservas" style="color:var(--success-color);">0</span>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           TAB 1: COTIZAR, PERSONALIZAR CUBIERTOS & RESERVAR
+           ============================================================ -->
+      <section id="tab-auto" class="panel active">
+        <div class="grid-2">
+          <!-- FORMULARIO EVENTO + SELECTORES -->
+          <div class="card">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Datos del Evento, Local y Menú
+            </h2>
+
+            <div class="grid-2-tight">
+              <div class="field">
+                <label>Local / Sede</label>
+                <select id="autoSede" onchange="renderSalones()"></select>
               </div>
-              <div class="grid-2-tight">
-                <div class="field">
-                  <label>3. Plato de Fondo</label>
-                  <select id="compFondo" onchange="recalcularPreviewPersonalizado()"></select>
-                </div>
-                <div class="field">
-                  <label>4. Bebida</label>
-                  <select id="compBebida" onchange="recalcularPreviewPersonalizado()"></select>
-                </div>
+              <div class="field">
+                <label>Ambiente / Salón (<span id="ambientesCount">0</span> disponibles)</label>
+                <select id="autoSalon"></select>
               </div>
-              <div class="price-banner">
-                <div>
-                  <span style="font-size:12px;color:var(--muted);">Precio calculado por cubierto personalizado:</span><br>
-                  <span id="customFormula" style="font-size:11.5px;color:var(--muted);">Selecciona al menos un componente</span>
-                </div>
-                <strong id="customPrecioPreview">S/ 0.00</strong>
+            </div>
+
+            <div class="field">
+              <label>Atención / Cliente</label>
+              <input id="autoCliente" type="text" value="Sra. María Vásquez / Deyner Ocas">
+            </div>
+
+            <div class="grid-2-tight">
+              <div class="field">
+                <label>DNI / RUC</label>
+                <input id="autoDoc" type="text" value="20600112233">
+              </div>
+              <div class="field">
+                <label>Celular</label>
+                <input id="autoTel" type="text" value="973 415 533">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Motivo del evento</label>
+              <input id="autoMotivo" type="text" value="Cena Corporativa Clínica Sánchez Ferrer / SANNA">
+            </div>
+
+            <div class="grid-2-tight">
+              <div class="field">
+                <label>Fecha del evento</label>
+                <input id="autoFecha" type="date" value="2026-12-12">
+              </div>
+              <div class="field">
+                <label>Comensales totales</label>
+                <input id="autoPax" type="number" value="0" min="1">
+              </div>
+            </div>
+
+            <div class="grid-2-tight">
+              <div class="field">
+                <label>Hora inicio</label>
+                <input id="autoHoraInicio" type="time" value="12:00">
+              </div>
+              <div class="field">
+                <label>Hora fin</label>
+                <input id="autoHoraFin" type="time" value="17:00">
+              </div>
+            </div>
+
+            <!-- A. SELECTOR MULTI-PLATO PREDEFINIDO -->
+            <div class="sub-box">
+              <div class="sub-box-header">
+                <span>A. Cubiertos Predefinidos (Proforma)</span>
+                <span class="badge badge-primary">Uno o varios</span>
               </div>
               <div class="grid-3-tight">
                 <div class="field" style="margin-bottom:0;">
-                  <label>Nombre del cubierto (opcional)</label>
-                  <input id="customNombre" placeholder="Ej. Cubierto Personalizado Gerencia">
+                  <label>Seleccionar cubierto</label>
+                  <select id="selectPredefinido"></select>
                 </div>
                 <div class="field" style="margin-bottom:0;">
-                  <label>Personas</label>
-                  <input id="qtyPersonalizado" type="number" value="20" min="1">
+                  <label>Cant.</label>
+                  <input id="qtyPredefinido" type="number" value="25" min="1">
                 </div>
-                <button type="button" class="accent" onclick="agregarPersonalizado()">+ Agregar Personalizado</button>
+                <button type="button" class="btn btn-primary" onclick="agregarPredefinido()">+ Agregar</button>
               </div>
             </div>
-          </div>
 
-          <!-- SELECTOR C: SERVICIOS ADICIONALES -->
-          <div class="sub-box">
-            <h3><span>C. Servicios Adicionales (DJ, Jarras, Shows, Manteles)</span> <span class="badge extra">Opcional</span></h3>
-            <div class="grid-3-tight">
-              <div class="field" style="margin-bottom:0;">
-                <label>Servicio adicional</label>
-                <select id="selectAdicional"></select>
+            <!-- B. BOTÓN MODAL CUBIERTO PERSONALIZADO -->
+            <div class="sub-box" style="border-color:var(--border-active);background:var(--primary-subtle);">
+              <div class="sub-box-header" style="margin-bottom:0.4rem;">
+                <span>B. ¿El cliente desea armar su propio cubierto?</span>
+                <span class="badge badge-warning">Precio automático</span>
               </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Cant.</label>
-                <input id="qtyAdicional" type="number" value="1" min="1">
-              </div>
-              <button type="button" class="secondary" onclick="agregarAdicional()">+ Agregar</button>
+              <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.75rem;">
+                Combina Aperitivo, Entrada, Plato de Fondo y Bebida del desglose de componentes para cotizar al instante.
+              </p>
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="openCustomCubiertoModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Abrir Armador de Cubierto Personalizado
+              </button>
             </div>
-          </div>
 
-          <div class="field">
-            <label>Detalles del evento (sección DETALLES del contrato PDF)</label>
-            <textarea id="autoNotas" rows="3">PLATO BASE DORADO, MÚSICA DE FONDO,
+            <!-- C. SERVICIOS ADICIONALES -->
+            <div class="sub-box">
+              <div class="sub-box-header">
+                <span>C. Servicios Adicionales</span>
+                <span class="badge badge-info">DJ · Shows · Jarras</span>
+              </div>
+              <div class="grid-3-tight">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Servicio adicional</label>
+                  <select id="selectAdicional"></select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Cant.</label>
+                  <input id="qtyAdicional" type="number" value="1" min="1">
+                </div>
+                <button type="button" class="btn btn-outline" onclick="agregarAdicional()">+ Agregar</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label>Detalles del evento (aparecen en DETALLES del Contrato PDF)</label>
+              <textarea id="autoNotas" rows="3">PLATO BASE DORADO, MÚSICA DE FONDO,
 MESA PRINCIPAL POR DEFINIR
 MICRÓFONO INALÁMBRICO. MESA DE APOYO</textarea>
+            </div>
+          </div>
+
+          <!-- DERECHA: RESUMEN DEL PEDIDO + ACCIONES HITL / PDF -->
+          <div style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.85rem;flex-wrap:wrap;">
+                <h2 class="card-title" style="margin-bottom:0;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                  Ítems de la Proforma
+                </h2>
+                <button class="btn btn-danger btn-sm" onclick="limpiarCarrito()">Vaciar</button>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Ítem / Desglose</th><th style="width:74px;">Cant.</th><th>P. Unit.</th><th>Importe</th><th></th></tr>
+                  </thead>
+                  <tbody id="cartTableBody"></tbody>
+                </table>
+              </div>
+
+              <div id="cartTotalBar" class="summary-box">
+                Agrega uno o varios cubiertos (predefinidos o personalizados) para iniciar la cotización.
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:1rem;">
+                <button class="btn btn-primary" onclick="paso1Cotizar()">
+                  1. Cotizar y Aprobar (HITL)
+                </button>
+                <button class="btn btn-outline" onclick="verificarDisponibilidad()">
+                  Verificar Disponibilidad
+                </button>
+                <button class="btn btn-success" onclick="ejecutarFlujoCompleto()">
+                  Flujo Rápido + PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Estado Transaccional (HITL 1 &amp; HITL 2)
+              </h2>
+              <div id="autoOutput" style="font-size:0.86rem;color:var(--text-secondary);">
+                Cuando generes una cotización se abrirá el flujo interactivo de confirmación <b>HITL 1</b> (bloqueo de ambiente) y <b>HITL 2</b> (validación de adelanto y emisión del contrato PDF).
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <!-- COLUMNA DERECHA: CARRITO DE ITEMS + CONTROL TRANSACCIONAL HITL 1 & HITL 2 -->
-        <div style="display:flex;flex-direction:column;gap:18px;">
+      <!-- ============================================================
+           TAB 2: CARTA PREDEFINIDA Y DESGLOSE DE COMPONENTES
+           ============================================================ -->
+      <section id="tab-carta" class="panel">
+        <div class="grid-2">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <h2 style="margin:0;">Resumen de Ítems Seleccionados</h2>
-              <button class="secondary" style="padding:5px 10px;font-size:12px;" onclick="limpiarCarrito()">Vaciar lista</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap;">
+              <h2 class="card-title" style="margin-bottom:0;">Carta Predefinida — <span id="cartaBrandName"></span></h2>
+              <select id="categoriaFilter" style="width:auto;min-width:190px;" onchange="loadCartaActiva()"></select>
             </div>
-            <table>
-              <thead>
-                <tr><th>Ítem / Detalle</th><th style="width:70px;">Cant.</th><th>P. Unit.</th><th>Importe</th><th></th></tr>
-              </thead>
-              <tbody id="cartTableBody"></tbody>
-            </table>
-            <div id="cartTotalBar" class="summary-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <span>Agrega uno o varios cubiertos (predefinidos o personalizados) para cotizar.</span>
-            </div>
-            <div class="actions-row">
-              <button onclick="paso1Cotizar()">1. Generar Cotización Oficial</button>
-              <button class="secondary" onclick="verificarDisponibilidad()">Verificar Disponibilidad</button>
-              <button class="accent" onclick="ejecutarFlujoCompleto()">Flujo Completo (Auto HITL + PDF)</button>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Código</th><th>Cubierto / Servicio</th><th>Categoría</th><th>Precio</th></tr></thead>
+                <tbody id="cartaTableBody"></tbody>
+              </table>
             </div>
           </div>
 
           <div class="card">
-            <h2>Control Transaccional &amp; Aprobaciones HITL</h2>
-            <div id="autoOutput" style="font-size:13.5px;color:var(--muted);">
-              Al generar la cotización se habilitarán las pausas <b>HITL 1</b> (bloquear ambiente) y <b>HITL 2</b> (emitir y descargar contrato PDF).
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap;">
+              <h2 class="card-title" style="margin-bottom:0;">Desglose de Componentes</h2>
+              <button class="btn btn-primary btn-sm" onclick="openCustomCubiertoModal()">Probar Armador</button>
             </div>
-            <div id="hitlControls"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Código</th><th>Tiempo</th><th>Componente</th><th>Niños</th><th>Precio</th></tr></thead>
+                <tbody id="componentesTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 2: CARTA PREDEFINIDA + DESGLOSE COMPONENTES + AGENDA -->
-    <section id="tab-carta" class="panel">
-      <div class="grid-2">
+      <!-- ============================================================
+           TAB 3: AGENDA DE RESERVAS
+           ============================================================ -->
+      <section id="tab-agenda" class="panel">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h2 style="margin:0;">Proforma / Carta Vigente de <span id="cartaBrandName"></span></h2>
-            <select id="categoriaFilter" style="width:auto;" onchange="loadCartaActiva()"></select>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap;">
+            <h2 class="card-title" style="margin-bottom:0;">Agenda de Reservas Confirmadas</h2>
+            <button class="btn btn-outline btn-sm" onclick="loadReservasActivas()">Actualizar Agenda</button>
           </div>
-          <table>
-            <thead>
-              <tr><th>Código</th><th>Cubierto / Servicio</th><th>Categoría</th><th>Precio</th></tr>
-            </thead>
-            <tbody id="cartaTableBody"></tbody>
-          </table>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:18px;">
-          <div class="card">
-            <h2>Desglose de Componentes (Personalización)</h2>
+          <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Código</th><th>Tiempo</th><th>Componente</th><th>Niños</th><th>Precio</th></tr>
-              </thead>
-              <tbody id="componentesTableBody"></tbody>
-            </table>
-          </div>
-
-          <div class="card">
-            <h2>Reservas Confirmadas de la Marca</h2>
-            <table>
-              <thead>
-                <tr><th>Fecha</th><th>Local / Ambiente</th><th>Cliente</th><th>Cotización</th></tr>
+                <tr><th>Fecha y Horario</th><th>Local / Ambiente</th><th>Cliente / Pax</th><th>ID Cotización</th><th>Contrato PDF</th></tr>
               </thead>
               <tbody id="reservasTableBody"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 3: MARCAS, AMBIENTES (SALONES) Y CARGA DUAL CSV -->
-    <section id="tab-onboarding" class="panel">
-      <div class="grid-2">
-        <div style="display:flex;flex-direction:column;gap:18px;">
+      <!-- ============================================================
+           TAB 4: LOCALES Y MÚLTIPLES AMBIENTES
+           ============================================================ -->
+      <section id="tab-locales" class="panel">
+        <div class="grid-2">
           <div class="card">
-            <h2>Crear Nueva Marca Gastronómica</h2>
-            <div class="grid-2-tight">
-              <div class="field"><label>ID Marca (slug)</label><input id="newBrandId" placeholder="parrilladas-don-carlos"></div>
-              <div class="field"><label>Nombre Comercial</label><input id="newBrandName" placeholder="Parrilladas Don Carlos"></div>
-            </div>
-            <div class="grid-2-tight">
-              <div class="field"><label>RUC</label><input id="newBrandRuc" placeholder="20601234567"></div>
-              <div class="field"><label>% Adelanto (0.1 a 1.0)</label><input id="newBrandAdvance" type="number" step="0.05" value="0.50"></div>
-            </div>
-            <div class="grid-2-tight">
-              <div class="field"><label>Color Primario</label><input id="newBrandColor" type="color" value="#1E3A8A" style="height:38px;"></div>
-              <div class="field"><label>Color Acento</label><input id="newBrandAccent" type="color" value="#0284C7" style="height:38px;"></div>
-            </div>
-            <div class="field"><label>Cuenta Bancaria / Yape / Plin</label><input id="newBrandBank" placeholder="BCP Soles 570-99887766-0-01"></div>
-            <div class="grid-2-tight">
-              <div class="field"><label>Primer Local (Nombre)</label><input id="newSedeName" placeholder="Sede Av. Larco"></div>
-              <div class="field"><label>Dirección</label><input id="newSedeDir" placeholder="Av. Larco 880, Trujillo"></div>
-            </div>
-            <div class="field"><label>Ambientes / Salones (separados por coma)</label><input id="newSedeSalones" placeholder="Salón Principal, Terraza VIP, Salón Eventos"></div>
-            <button onclick="registrarNuevaMarca()">Registrar Marca y Activar</button>
-            <div id="brandFeedback" style="margin-top:10px;font-size:13px;font-weight:600;"></div>
+            <h2 class="card-title">Locales y Ambientes Activos</h2>
+            <div id="localesCardsContainer" style="display:flex;flex-direction:column;gap:0.9rem;"></div>
           </div>
 
           <div class="card">
-            <h2>Gestionar Locales y Múltiples Ambientes (Marca Activa)</h2>
-            <div class="sub-box">
-              <h3>Agregar ambientes (salones) a un local existente</h3>
-              <div class="field"><label>Local / Sede existente</label><select id="editSalonesSede"></select></div>
-              <div class="field"><label>Nuevos ambientes (separados por coma)</label><input id="editSalonesList" placeholder="Salón VIP 2do Piso, Terraza Jardín"></div>
-              <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:8px;">
-                <input type="checkbox" id="replaceSalonesCheck"> Reemplazar lista actual de ambientes
-              </label>
-              <button class="secondary" onclick="actualizarSalonesSede()">Guardar Ambientes</button>
-              <div id="editSalonesFeedback" style="margin-top:6px;font-size:12.5px;font-weight:600;"></div>
+            <h2 class="card-title">Registrar Nuevo Local Físico</h2>
+            <div class="grid-2-tight">
+              <div class="field"><label>ID Local (slug)</label><input id="addSedeId" type="text" placeholder="el-golf"></div>
+              <div class="field"><label>Nombre del Local</label><input id="addSedeName" type="text" placeholder="Sede El Golf"></div>
             </div>
-
-            <div class="sub-box" style="margin-bottom:0;">
-              <h3>Registrar un nuevo local físico</h3>
-              <div class="grid-2-tight">
-                <div class="field"><label>ID Local</label><input id="addSedeId" placeholder="el-golf"></div>
-                <div class="field"><label>Nombre Local</label><input id="addSedeName" placeholder="Sede El Golf"></div>
-              </div>
-              <div class="field"><label>Dirección</label><input id="addSedeDir" placeholder="Av. El Golf 450"></div>
-              <div class="field"><label>Ambientes / Salones (coma)</label><input id="addSedeSalones" placeholder="Salón Ejecutivo, Salón Eventos, Terraza"></div>
-              <button class="secondary" onclick="agregarSedeAMarcaActiva()">+ Agregar Local</button>
-              <div id="sedeFeedback" style="margin-top:6px;font-size:12.5px;font-weight:600;"></div>
-            </div>
+            <div class="field"><label>Dirección</label><input id="addSedeDir" type="text" placeholder="Av. El Golf 450, Trujillo"></div>
+            <div class="field"><label>Ambientes / Salones (separados por coma)</label><input id="addSedeSalones" type="text" placeholder="Salón Principal, Salón VIP, Terraza Jardín"></div>
+            <button class="btn btn-primary" onclick="agregarSedeAMarcaActiva()">+ Registrar Local y Ambientes</button>
           </div>
         </div>
+      </section>
 
-        <div style="display:flex;flex-direction:column;gap:18px;">
+      <!-- ============================================================
+           TAB 5: IMPORTACIÓN DUAL CSV
+           ============================================================ -->
+      <section id="tab-csv" class="panel">
+        <div class="grid-2">
           <div class="card">
-            <h2>CSV 1 &middot; Proforma de Cubiertos Predefinidos y Adicionales</h2>
-            <p style="font-size:12px;color:var(--muted);margin-top:0;">
-              Soporta formato completo: <code>Codigo,Categoria,Nombre,Aperitivo,Entrada,Plato_Fondo,Bebida,...,Precio_Unitario</code> o formato simple.
+            <h2 class="card-title">CSV 1 &middot; Proforma de Cubiertos y Adicionales</h2>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.85rem;">
+              Columnas: <code>Codigo,Categoria,Nombre,Aperitivo,Entrada,Plato_Fondo,Bebida,...,Precio_Unitario</code>
             </p>
+            <div class="field"><input type="file" accept=".csv,text/csv" onchange="leerArchivoEnTextarea(event, 'csvInput')"></div>
             <div class="field">
-              <input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="leerArchivoEnTextarea(event, 'csvInput')">
-            </div>
-            <div class="field">
-              <textarea id="csvInput" rows="6">Codigo,Categoria,Nombre,Aperitivo,Entrada,Plato_Fondo,Bebida,Precio_Unitario
+              <textarea id="csvInput" rows="7">Codigo,Categoria,Nombre,Aperitivo,Entrada,Plato_Fondo,Bebida,Precio_Unitario
 PAR-01,Paquete Corporativo,Parrilla Ejecutiva,Pisco sour,Anticucho,Bife angosto con papas,Vaso de chicha morada,78.00
 PAR-02,Paquete Ejecutivo,Parrilla Familiar,Pisco sour,Tequeños,Parrilla mixta 4 cortes,Vaso de limonada,69.50</textarea>
             </div>
-            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:10px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.9rem;">
               <input type="checkbox" id="replaceCartaCheck"> Reemplazar carta existente
             </label>
-            <button onclick="importarCsvCarta()">Importar CSV de Cubiertos Predefinidos</button>
-            <div id="csvFeedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+            <button class="btn btn-primary" onclick="importarCsvCarta()">Importar CSV de Proforma</button>
           </div>
 
           <div class="card">
-            <h2>CSV 2 &middot; Desglose de Componentes (para Personalización)</h2>
-            <p style="font-size:12px;color:var(--muted);margin-top:0;">
+            <h2 class="card-title">CSV 2 &middot; Desglose de Componentes</h2>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.85rem;">
               Columnas: <code>Codigo,Tiempo_Categoria,Nombre,Moneda,Precio_Unitario,Incluye_IGV,Aplica_Ninos</code>
             </p>
+            <div class="field"><input type="file" accept=".csv,text/csv" onchange="leerArchivoEnTextarea(event, 'compCsvInput')"></div>
             <div class="field">
-              <input type="file" id="compCsvFileInput" accept=".csv,text/csv" onchange="leerArchivoEnTextarea(event, 'compCsvInput')">
-            </div>
-            <div class="field">
-              <textarea id="compCsvInput" rows="6">Codigo,Tiempo_Categoria,Nombre,Moneda,Precio_Unitario,Incluye_IGV,Aplica_Ninos
+              <textarea id="compCsvInput" rows="7">Codigo,Tiempo_Categoria,Nombre,Moneda,Precio_Unitario,Incluye_IGV,Aplica_Ninos
 APE-01,Aperitivo,Pisco sour,PEN,8.00,Si,No
 ENT-04,Entrada,Ocopa,PEN,13.00,Si,Si
 FON-06,Plato de Fondo,"Cabrito con arroz, frijol y yuca sancochada",PEN,32.00,Si,Si
 BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
             </div>
-            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:10px;">
-              <input type="checkbox" id="replaceCompCheck"> Reemplazar desglose de componentes existente
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.9rem;">
+              <input type="checkbox" id="replaceCompCheck"> Reemplazar componentes existentes
             </label>
-            <button class="accent" onclick="importarCsvComponentes()">Importar CSV de Componentes</button>
-            <div id="compCsvFeedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+            <button class="btn btn-success" onclick="importarCsvComponentes()">Importar CSV de Componentes</button>
           </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 6: CHAT SUPERVISOR DEEP AGENT
+           ============================================================ -->
+      <section id="tab-chat" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Supervisor Deep Agent (Aislado por Tenant)</h2>
+            <p id="chatThreadInfo" style="font-size:0.78rem;color:var(--text-secondary);margin:-0.5rem 0 0.85rem;"></p>
+            <div id="chatBox" class="chat-box"></div>
+            <div class="chat-input-row">
+              <input id="chatInput" type="text" placeholder="Ej. Muéstrame la carta disponible o las sedes activas..." onkeydown="if(event.key==='Enter') enviarMensajeChat()">
+              <button class="btn btn-primary" onclick="enviarMensajeChat()">Enviar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Planificación (`write_todos`) y Subagentes</h2>
+            <div id="chatMetaPanel" style="font-size:0.85rem;color:var(--text-secondary);">
+              Envía una consulta al Supervisor Deep Agent para inspeccionar su <code>thread_id</code>, lista de tareas y subagentes aislados.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================================================
+       MODAL 1: ARMADOR DE CUBIERTO PERSONALIZADO (ADREDI Glass Modal)
+       ============================================================ -->
+  <div id="modalCustomCubierto" class="modal-overlay" onclick="if(event.target===this) closeModal('modalCustomCubierto')">
+    <div class="premium-glass-modal">
+      <button class="modal-close-btn" onclick="closeModal('modalCustomCubierto')" aria-label="Cerrar">&times;</button>
+      <h2 class="card-title" style="font-size:1.3rem;margin-bottom:0.3rem;">Armar Cubierto Personalizado</h2>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">
+        Combina componentes del desglose oficial de la marca y obtén el precio exacto por persona al instante.
+      </p>
+
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--warning-color);font-weight:600;margin-bottom:1rem;cursor:pointer;">
+        <input type="checkbox" id="soloNinosCheck" onchange="renderSelectoresComponentes()"> Filtrar solo componentes aptos para niños
+      </label>
+
+      <div class="grid-2-tight">
+        <div class="field">
+          <label>1. Aperitivo</label>
+          <select id="compAperitivo" onchange="recalcularPreviewPersonalizado()"></select>
+        </div>
+        <div class="field">
+          <label>2. Entrada</label>
+          <select id="compEntrada" onchange="recalcularPreviewPersonalizado()"></select>
         </div>
       </div>
-    </section>
-
-    <!-- TAB 4: CHAT SUPERVISOR DEEP AGENT -->
-    <section id="tab-chat" class="panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Conversación con Supervisor Deep Agent</h2>
-          <p id="chatThreadInfo" style="font-size:12px;color:var(--muted);margin-top:-4px;"></p>
-          <div id="chatBox" class="chat-box"></div>
-          <div class="chat-input-row">
-            <input id="chatInput" placeholder="Ej. Muéstrame la carta o cotiza un cubierto personalizado..." onkeydown="if(event.key==='Enter') enviarMensajeChat()">
-            <button onclick="enviarMensajeChat()">Enviar</button>
-          </div>
+      <div class="grid-2-tight">
+        <div class="field">
+          <label>3. Plato de Fondo</label>
+          <select id="compFondo" onchange="recalcularPreviewPersonalizado()"></select>
         </div>
-
-        <div class="card">
-          <h2>Estado del Orquestador (`write_todos` &amp; Subagentes)</h2>
-          <div id="chatMetaPanel" style="font-size:13px;color:var(--muted);">
-            Envía un mensaje al Supervisor Deep Agent de la marca activa para visualizar su plan de tareas (`TodoListMiddleware`), subagentes aislados y posibles pausas HITL.
-          </div>
+        <div class="field">
+          <label>4. Bebida</label>
+          <select id="compBebida" onchange="recalcularPreviewPersonalizado()"></select>
         </div>
       </div>
-    </section>
-  </main>
+
+      <div class="price-banner">
+        <div style="flex:1;min-width:180px;">
+          <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-secondary);font-weight:700;">Precio Final por Cubierto</div>
+          <div id="customFormula" style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">Selecciona al menos un componente</div>
+        </div>
+        <div id="customPrecioPreview" class="big-price">S/ 0.00</div>
+      </div>
+
+      <div class="grid-2-tight">
+        <div class="field">
+          <label>Nombre del cubierto (opcional)</label>
+          <input id="customNombre" type="text" placeholder="Ej. Cubierto Personalizado Gerencia">
+        </div>
+        <div class="field">
+          <label>Cantidad de personas</label>
+          <input id="qtyPersonalizado" type="number" value="20" min="1">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;margin-top:0.75rem;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('modalCustomCubierto')">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="flex:2;" onclick="agregarPersonalizado()">+ Agregar Cubierto a Proforma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: FLUJO TRANSACCIONAL HITL 1 -> HITL 2 -> PDF
+       ============================================================ -->
+  <div id="modalHitlFlow" class="modal-overlay" onclick="if(event.target===this) closeModal('modalHitlFlow')">
+    <div class="premium-glass-modal" style="max-width:500px;text-align:center;">
+      <button class="modal-close-btn" onclick="closeModal('modalHitlFlow')" aria-label="Cerrar">&times;</button>
+      <div id="hitlModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: NUEVA MARCA GASTRONÓMICA
+       ============================================================ -->
+  <div id="modalNewBrand" class="modal-overlay" onclick="if(event.target===this) closeModal('modalNewBrand')">
+    <div class="premium-glass-modal">
+      <button class="modal-close-btn" onclick="closeModal('modalNewBrand')" aria-label="Cerrar">&times;</button>
+      <h2 class="card-title" style="font-size:1.3rem;margin-bottom:0.35rem;">Registrar Nueva Marca Gastronómica</h2>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">Crea un nuevo tenant aislado con su RUC, colores para el contrato PDF y primer local.</p>
+
+      <div class="grid-2-tight">
+        <div class="field"><label>ID Marca (slug)</label><input id="newBrandId" type="text" placeholder="parrilladas-don-carlos"></div>
+        <div class="field"><label>Nombre Comercial</label><input id="newBrandName" type="text" placeholder="Parrilladas Don Carlos"></div>
+      </div>
+      <div class="grid-2-tight">
+        <div class="field"><label>RUC</label><input id="newBrandRuc" type="text" placeholder="20601234567"></div>
+        <div class="field"><label>% Adelanto (0.1 a 1.0)</label><input id="newBrandAdvance" type="number" step="0.05" value="0.50"></div>
+      </div>
+      <div class="grid-2-tight">
+        <div class="field"><label>Color Primario PDF</label><input id="newBrandColor" type="color" value="#7A0C0C"></div>
+        <div class="field"><label>Color Acento PDF</label><input id="newBrandAccent" type="color" value="#B45309"></div>
+      </div>
+      <div class="field"><label>Cuenta Bancaria / Yape / Plin</label><input id="newBrandBank" type="text" placeholder="BCP Soles 570-99887766-0-01"></div>
+      <div class="grid-2-tight">
+        <div class="field"><label>Primer Local</label><input id="newSedeName" type="text" placeholder="Sede Av. Larco"></div>
+        <div class="field"><label>Dirección</label><input id="newSedeDir" type="text" placeholder="Av. Larco 880, Trujillo"></div>
+      </div>
+      <div class="field"><label>Ambientes / Salones (separados por coma)</label><input id="newSedeSalones" type="text" placeholder="Salón Principal, Terraza VIP, Salón Eventos"></div>
+
+      <div style="display:flex;gap:0.75rem;margin-top:0.75rem;">
+        <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modalNewBrand')">Cancelar</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="registrarNuevaMarca()">Crear Marca y Activar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4: GESTIONAR AMBIENTES DE UN LOCAL
+       ============================================================ -->
+  <div id="modalAmbientes" class="modal-overlay" onclick="if(event.target===this) closeModal('modalAmbientes')">
+    <div class="premium-glass-modal" style="max-width:480px;">
+      <button class="modal-close-btn" onclick="closeModal('modalAmbientes')" aria-label="Cerrar">&times;</button>
+      <h2 class="card-title" style="font-size:1.25rem;">Gestionar Ambientes (Salones)</h2>
+      <p id="ambModalSubtitle" style="font-size:0.82rem;color:var(--text-secondary);margin:-0.4rem 0 1rem;"></p>
+      <input type="hidden" id="editSalonesSedeId">
+      <div class="field">
+        <label>Ambientes actuales</label>
+        <div id="ambCurrentChips" style="display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;"></div>
+      </div>
+      <div class="field">
+        <label>Nuevos ambientes (separados por coma)</label>
+        <input id="editSalonesList" type="text" placeholder="Ej. Salón VIP 2do Piso, Terraza Jardín">
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">
+        <input type="checkbox" id="replaceSalonesCheck"> Reemplazar lista actual en lugar de agregar
+      </label>
+      <div style="display:flex;gap:0.75rem;">
+        <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modalAmbientes')">Cancelar</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="actualizarSalonesSede()">Guardar Ambientes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL GLOBAL DE ALERTAS (Clon exacto de AlertContext.jsx)
+       ============================================================ -->
+  <div id="alertOverlay" class="modal-overlay" onclick="if(event.target===this) closeAlert()">
+    <div class="premium-glass-modal" style="max-width:400px;text-align:center;padding:2.25rem 1.75rem;">
+      <div id="alertIconCircle" class="alert-icon-circle"></div>
+      <h2 id="alertMessage" style="font-size:1.22rem;margin-bottom:1.25rem;line-height:1.35;color:var(--text-primary);"></h2>
+      <button id="alertConfirmBtn" type="button" class="btn" style="width:100%;padding:0.85rem;font-size:1rem;color:#fff;" onclick="closeAlert()">Aceptar</button>
+    </div>
+  </div>
 
   <script>
     const API_BASE = window.location.origin.startsWith('http') ? '' : 'http://127.0.0.1:8000';
@@ -653,13 +1285,96 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       brands: {},
       carta: [],
       componentes: [],
-      componentesPorTiempo: {},
       reservas: [],
+      cotizaciones: {},
       cart: [],
       lastCotizacion: null,
       lastReserva: null,
-      sessionId: 'web-' + Math.random().toString(36).slice(2, 8),
+      alertCallback: null,
+      sessionId: 'adredi-' + Math.random().toString(36).slice(2, 8),
     };
+
+    /* ============================================================
+       TEMA OSCURO / CLARO (ADREDI)
+       ============================================================ */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('adredi_theme', theme);
+      const isLight = theme === 'light';
+      document.getElementById('themeIcon').textContent = isLight ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = isLight ? 'Modo Oscuro' : 'Modo Claro';
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+    applyTheme(localStorage.getItem('adredi_theme') || 'dark');
+
+    /* ============================================================
+       MODALES & ALERTAS (ADREDI AlertContext + ESC key)
+       ============================================================ */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function showAlert(message, type = 'info', onConfirm = null) {
+      state.alertCallback = onConfirm;
+      const colors = {
+        success: { c: 'var(--success-color)', icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' },
+        error:   { c: 'var(--danger-color)',  icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>' },
+        warning: { c: 'var(--warning-color)', icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' },
+        info:    { c: 'var(--info-color)',    icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' },
+      };
+      const cfg = colors[type] || colors.info;
+      const circle = document.getElementById('alertIconCircle');
+      circle.style.color = cfg.c;
+      circle.style.background = `color-mix(in srgb, ${cfg.c} 16%, transparent)`;
+      circle.style.boxShadow = `0 0 22px color-mix(in srgb, ${cfg.c} 32%, transparent)`;
+      circle.innerHTML = cfg.icon;
+      document.getElementById('alertMessage').textContent = message;
+      const btn = document.getElementById('alertConfirmBtn');
+      btn.style.background = cfg.c;
+      openModal('alertOverlay');
+    }
+    function closeAlert() {
+      closeModal('alertOverlay');
+      if (state.alertCallback) {
+        const cb = state.alertCallback;
+        state.alertCallback = null;
+        cb();
+      }
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['alertOverlay', 'modalCustomCubierto', 'modalHitlFlow', 'modalNewBrand', 'modalAmbientes'].forEach(closeModal);
+        toggleSidebar(false);
+      }
+    });
+
+    function toggleSidebar(force = null) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      const open = force === null ? !sb.classList.contains('open') : force;
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.sidebar-btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-outline');
+      });
+      document.getElementById(tabId).classList.add('active');
+      const btn = document.querySelector(`.sidebar-btn[data-tab="${tabId}"]`);
+      if (btn) {
+        btn.classList.remove('btn-outline');
+        btn.classList.add('btn-primary');
+      }
+      toggleSidebar(false);
+    }
 
     async function apiFetch(path, options = {}) {
       const resp = await fetch(`${API_BASE}${path}`, {
@@ -671,20 +1386,6 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       return data;
     }
 
-    function setApiStatus(online, text) {
-      const el = document.getElementById('apiStatus');
-      el.className = 'status-pill ' + (online ? 'online' : 'offline');
-      el.textContent = text;
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
-      if (btn) btn.classList.add('active');
-    }
-
     function monedaSym() {
       const b = state.brands[state.activeBrandId];
       const m = (b?.moneda || 'PEN (S/)').toUpperCase();
@@ -693,30 +1394,28 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       return b?.moneda ? b.moneda + ' ' : 'S/';
     }
 
+    /* ============================================================
+       CARGA DE MARCAS Y ACTUALIZACIÓN EN TIEMPO REAL
+       ============================================================ */
     async function cargarMarcas(preferBrandId = null) {
       try {
         const res = await apiFetch('/api/marcas');
-        setApiStatus(true, 'API Conectada');
+        document.getElementById('apiDot').classList.remove('offline');
         const list = res.marcas || [];
         state.brands = {};
         list.forEach(m => { state.brands[m.marca_id] = m; });
 
         if (!list.length) {
-          document.getElementById('activeBrandTitle').textContent = 'Sin marcas registradas';
-          document.getElementById('activeBrandMeta').textContent = 'Haz clic en "Cargar Demo Oficial" o registra una nueva marca.';
-          document.getElementById('brandSelect').innerHTML = '';
+          document.getElementById('brandColorChip').textContent = 'Sin marcas';
+          document.getElementById('activeBrandMeta').textContent = 'Haz clic en "Cargar Demo" o "+ Nueva Marca".';
           return;
         }
-        if (preferBrandId && state.brands[preferBrandId]) {
-          state.activeBrandId = preferBrandId;
-        } else if (!state.activeBrandId || !state.brands[state.activeBrandId]) {
-          state.activeBrandId = list[0].marca_id;
-        }
+        if (preferBrandId && state.brands[preferBrandId]) state.activeBrandId = preferBrandId;
+        else if (!state.activeBrandId || !state.brands[state.activeBrandId]) state.activeBrandId = list[0].marca_id;
         await refreshActiveBrandUI();
       } catch (err) {
-        setApiStatus(false, 'API Desconectada');
-        document.getElementById('activeBrandTitle').textContent = 'API FastAPI no disponible';
-        document.getElementById('activeBrandMeta').textContent = `Inicia el servidor con uvicorn (${err.message})`;
+        document.getElementById('apiDot').classList.add('offline');
+        document.getElementById('activeBrandMeta').textContent = `API desconectada (${err.message})`;
       }
     }
 
@@ -724,8 +1423,9 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       try {
         await apiFetch('/api/demo/seed', { method: 'POST' });
         await cargarMarcas('dona-fresia');
+        showAlert('Datos oficiales cargados: 12 cubiertos, 11 servicios adicionales, 22 componentes y múltiples ambientes por sede.', 'success');
       } catch (err) {
-        alert('Error cargando datos demo: ' + err.message);
+        showAlert('Error cargando demo: ' + err.message, 'error');
       }
     }
 
@@ -738,25 +1438,34 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       const brand = state.brands[state.activeBrandId];
       if (!brand) return;
 
-      document.documentElement.style.setProperty('--brand-primary', brand.color_primario || '#7A0C0C');
-      document.documentElement.style.setProperty('--brand-accent', brand.color_acento || '#B45309');
-      document.getElementById('activeBrandTitle').textContent = brand.nombre_comercial;
+      document.documentElement.style.setProperty('--brand-accent', brand.color_primario || '#7A0C0C');
+      document.getElementById('brandColorChip').textContent = brand.nombre_comercial;
       document.getElementById('activeBrandMeta').textContent =
-        `ID: ${brand.marca_id} • RUC ${brand.ruc} • ${brand.moneda} • Adelanto ${Math.round(brand.porcentaje_adelanto_default * 100)}% • ${(brand.sedes || []).length} local(es) • ${brand.total_platos || 0} platos • ${brand.total_componentes || 0} componentes`;
+        `RUC ${brand.ruc} • ${brand.moneda} • Adelanto ${Math.round(brand.porcentaje_adelanto_default * 100)}% • FastMCP + Deep Agent`;
       document.getElementById('cartaBrandName').textContent = brand.nombre_comercial;
 
       const sedes = brand.sedes || [];
-      const sedesHtml = sedes.map(s =>
+      const totalAmb = sedes.reduce((a, s) => a + (s.salones || []).length, 0);
+      document.getElementById('statLocales').textContent = `${sedes.length} / ${totalAmb}`;
+      document.getElementById('sidebarBrandSummary').innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span style="width:10px;height:10px;border-radius:50%;background:${brand.color_primario};display:inline-block;"></span>
+          <strong style="color:var(--text-primary);">${brand.nombre_comercial}</strong>
+        </div>
+        <div>RUC: ${brand.ruc}</div>
+        <div>Adelanto: ${Math.round(brand.porcentaje_adelanto_default * 100)}% &bull; IGV ${Math.round((brand.igv_porcentaje || 0.18) * 100)}%</div>
+        <div style="margin-top:4px;font-size:0.72rem;color:var(--text-muted);">${brand.cuenta_bancaria_default}</div>
+      `;
+
+      document.getElementById('autoSede').innerHTML = sedes.map(s =>
         `<option value="${s.sede_id}">${s.nombre_sede} (${(s.salones || []).length} amb.)</option>`
       ).join('') || '<option value="">Sin sedes</option>';
-      document.getElementById('autoSede').innerHTML = sedesHtml;
-      document.getElementById('editSalonesSede').innerHTML = sedesHtml;
       renderSalones();
+      renderLocalesCards(sedes);
 
       state.cart = [];
       state.lastCotizacion = null;
       state.lastReserva = null;
-      document.getElementById('hitlControls').innerHTML = '';
 
       await Promise.all([loadCartaActiva(true), loadComponentesActivos(), loadReservasActivas()]);
       renderCarrito();
@@ -776,6 +1485,39 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       updateChatHeader();
     }
 
+    function renderLocalesCards(sedes) {
+      const box = document.getElementById('localesCardsContainer');
+      if (!sedes.length) {
+        box.innerHTML = '<p style="color:var(--text-secondary);font-size:0.85rem;">Sin locales registrados todavía.</p>';
+        return;
+      }
+      box.innerHTML = sedes.map(s => `
+        <div class="sub-box" style="margin-bottom:0;">
+          <div class="sub-box-header">
+            <span>${s.nombre_sede} <code>${s.sede_id}</code></span>
+            <button class="btn btn-outline btn-sm" onclick="openAmbientesModal('${s.sede_id}')">+ Ambientes</button>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:8px;">${s.direccion} &bull; ${s.zona_horaria || 'America/Lima'}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${(s.salones || []).map(sl => `<span class="badge badge-primary">${sl}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAmbientesModal(sedeId) {
+      const brand = state.brands[state.activeBrandId];
+      const sede = (brand?.sedes || []).find(s => s.sede_id === sedeId);
+      if (!sede) return;
+      document.getElementById('editSalonesSedeId').value = sedeId;
+      document.getElementById('ambModalSubtitle').textContent = `${sede.nombre_sede} (${sede.direccion})`;
+      document.getElementById('ambCurrentChips').innerHTML = (sede.salones || [])
+        .map(sl => `<span class="badge badge-info">${sl}</span>`).join('');
+      document.getElementById('editSalonesList').value = '';
+      document.getElementById('replaceSalonesCheck').checked = false;
+      openModal('modalAmbientes');
+    }
+
     async function loadCartaActiva(resetCategories = false) {
       if (!state.activeBrandId) return;
       const catEl = document.getElementById('categoriaFilter');
@@ -785,11 +1527,11 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       const platos = res.platos || [];
       if (resetCategories) {
         state.carta = platos;
+        document.getElementById('statCarta').textContent = platos.length;
         const cats = [...new Set(platos.map(p => p.categoria))];
         catEl.innerHTML = `<option value="">Todas las categorías (${platos.length})</option>` +
           cats.map(c => `<option value="${c}">${c}</option>`).join('');
       }
-
       const sym = monedaSym();
       const cubiertos = state.carta.filter(p => !(p.es_servicio_adicional || p.codigo_plato.startsWith('ADD-')));
       const adicionales = state.carta.filter(p => (p.es_servicio_adicional || p.codigo_plato.startsWith('ADD-')));
@@ -800,36 +1542,46 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
 
       document.getElementById('selectAdicional').innerHTML = adicionales.map(p =>
         `<option value="${p.codigo_plato}">[${p.codigo_plato}] ${p.nombre_plato} — ${sym}${Number(p.precio_unitario).toFixed(2)}</option>`
-      ).join('') || '<option value="">Sin servicios adicionales cargados</option>';
+      ).join('') || '<option value="">Sin servicios adicionales</option>';
 
-      document.getElementById('cartaTableBody').innerHTML = platos.map(p =>
-        `<tr>
+      document.getElementById('cartaTableBody').innerHTML = platos.map(p => `
+        <tr>
           <td><code>${p.codigo_plato}</code></td>
-          <td><strong>${p.nombre_plato}</strong>${p.descripcion ? `<div style="font-size:11.5px;color:var(--muted);">${p.descripcion}</div>` : ''}</td>
-          <td><span class="badge ${p.es_servicio_adicional ? 'extra' : ''}">${p.categoria}</span></td>
-          <td>${sym}${Number(p.precio_unitario).toFixed(2)}</td>
-        </tr>`
-      ).join('') || '<tr><td colspan="4" style="color:var(--muted);">No hay platos cargados para esta marca.</td></tr>';
+          <td><strong>${p.nombre_plato}</strong>${p.descripcion ? `<div style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px;">${p.descripcion}</div>` : ''}</td>
+          <td><span class="badge ${p.es_servicio_adicional ? 'badge-info' : 'badge-primary'}">${p.categoria}</span></td>
+          <td><strong>${sym}${Number(p.precio_unitario).toFixed(2)}</strong></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="color:var(--text-secondary);">Sin platos cargados.</td></tr>';
     }
 
     async function loadComponentesActivos() {
       if (!state.activeBrandId) return;
       const res = await apiFetch(`/api/marcas/${state.activeBrandId}/componentes`);
       state.componentes = res.componentes || [];
-      state.componentesPorTiempo = res.por_tiempo || {};
-
+      document.getElementById('statComponentes').textContent = state.componentes.length;
       const sym = monedaSym();
-      document.getElementById('componentesTableBody').innerHTML = state.componentes.map(c =>
-        `<tr>
+      document.getElementById('componentesTableBody').innerHTML = state.componentes.map(c => `
+        <tr>
           <td><code>${c.codigo}</code></td>
-          <td><span class="badge">${c.tiempo_categoria}</span></td>
+          <td><span class="badge badge-warning">${c.tiempo_categoria}</span></td>
           <td>${c.nombre}</td>
-          <td>${c.aplica_ninos ? 'Sí' : 'No'}</td>
-          <td>${sym}${Number(c.precio_unitario).toFixed(2)}</td>
-        </tr>`
-      ).join('') || '<tr><td colspan="5" style="color:var(--muted);">Esta marca no tiene desglose de componentes. Sube el CSV 2 en la pestaña 3.</td></tr>';
-
+          <td><span class="badge ${c.aplica_ninos ? 'badge-success' : ''}">${c.aplica_ninos ? 'Sí' : 'No'}</span></td>
+          <td><strong>${sym}${Number(c.precio_unitario).toFixed(2)}</strong></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="color:var(--text-secondary);">Sin componentes cargados. Importa el CSV 2 en la pestaña "Importar CSV".</td></tr>';
       renderSelectoresComponentes();
+    }
+
+    /* ============================================================
+       ARMADOR DE CUBIERTO PERSONALIZADO (MODAL)
+       ============================================================ */
+    function openCustomCubiertoModal() {
+      if (!state.componentes.length) {
+        showAlert('Esta marca aún no tiene desglose de componentes. Importa el CSV 2 en "Importar CSV".', 'warning');
+        return;
+      }
+      renderSelectoresComponentes();
+      openModal('modalCustomCubierto');
     }
 
     function renderSelectoresComponentes() {
@@ -865,37 +1617,14 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       document.getElementById('customPrecioPreview').textContent = `${sym}${sum.toFixed(2)}`;
       document.getElementById('customFormula').textContent = chosen.length
         ? chosen.map(c => `${c.nombre} (${sym}${Number(c.precio_unitario).toFixed(2)})`).join(' + ')
-        : 'Selecciona componentes para calcular el precio por cubierto al instante.';
-    }
-
-    function agregarPredefinido() {
-      const code = document.getElementById('selectPredefinido').value;
-      const qty = parseInt(document.getElementById('qtyPredefinido').value, 10) || 0;
-      if (!code || qty <= 0) return;
-      const plato = state.carta.find(p => p.codigo_plato === code);
-      if (!plato) return;
-      const existing = state.cart.find(it => !it.es_personalizado && it.codigo_plato === code);
-      if (existing) {
-        existing.cantidad += qty;
-      } else {
-        state.cart.push({
-          es_personalizado: false,
-          es_servicio_adicional: false,
-          codigo_plato: plato.codigo_plato,
-          nombre: plato.nombre_plato,
-          descripcion: plato.descripcion || '',
-          precio_unitario: Number(plato.precio_unitario),
-          cantidad: qty,
-        });
-      }
-      renderCarrito();
+        : 'Selecciona componentes para calcular el precio por persona.';
     }
 
     async function agregarPersonalizado() {
       const codes = getSelectedComponentCodes();
       const qty = parseInt(document.getElementById('qtyPersonalizado').value, 10) || 0;
       if (!codes.length) {
-        alert('Selecciona al menos un componente (Aperitivo, Entrada, Plato de Fondo o Bebida).');
+        showAlert('Selecciona al menos un componente (Aperitivo, Entrada, Plato de Fondo o Bebida).', 'warning');
         return;
       }
       if (qty <= 0) return;
@@ -904,11 +1633,7 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       try {
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/componentes/calcular`, {
           method: 'POST',
-          body: JSON.stringify({
-            codigos_componentes: codes,
-            nombre_personalizado: nombreCustom,
-            cantidad: qty,
-          }),
+          body: JSON.stringify({ codigos_componentes: codes, nombre_personalizado: nombreCustom, cantidad: qty }),
         });
         const cp = res.cubierto_personalizado;
         state.cart.push({
@@ -922,10 +1647,31 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
           cantidad: qty,
         });
         document.getElementById('customNombre').value = '';
+        closeModal('modalCustomCubierto');
         renderCarrito();
+        showAlert(`Agregado "${cp.nombre_personalizado}" — ${monedaSym()}${cp.precio_unitario.toFixed(2)} c/u (${qty} pers.)`, 'success');
       } catch (err) {
-        alert('Error calculando cubierto personalizado: ' + err.message);
+        showAlert('Error al calcular cubierto: ' + err.message, 'error');
       }
+    }
+
+    /* ============================================================
+       CARRITO MULTI-PLATO
+       ============================================================ */
+    function agregarPredefinido() {
+      const code = document.getElementById('selectPredefinido').value;
+      const qty = parseInt(document.getElementById('qtyPredefinido').value, 10) || 0;
+      if (!code || qty <= 0) return;
+      const plato = state.carta.find(p => p.codigo_plato === code);
+      if (!plato) return;
+      const existing = state.cart.find(it => !it.es_personalizado && it.codigo_plato === code);
+      if (existing) existing.cantidad += qty;
+      else state.cart.push({
+        es_personalizado: false, es_servicio_adicional: false,
+        codigo_plato: plato.codigo_plato, nombre: plato.nombre_plato,
+        descripcion: plato.descripcion || '', precio_unitario: Number(plato.precio_unitario), cantidad: qty,
+      });
+      renderCarrito();
     }
 
     function agregarAdicional() {
@@ -935,103 +1681,109 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       const item = state.carta.find(p => p.codigo_plato === code);
       if (!item) return;
       const existing = state.cart.find(it => !it.es_personalizado && it.codigo_plato === code);
-      if (existing) {
-        existing.cantidad += qty;
-      } else {
-        state.cart.push({
-          es_personalizado: false,
-          es_servicio_adicional: true,
-          codigo_plato: item.codigo_plato,
-          nombre: item.nombre_plato,
-          descripcion: item.descripcion || 'Servicio adicional',
-          precio_unitario: Number(item.precio_unitario),
-          cantidad: qty,
-        });
-      }
+      if (existing) existing.cantidad += qty;
+      else state.cart.push({
+        es_personalizado: false, es_servicio_adicional: true,
+        codigo_plato: item.codigo_plato, nombre: item.nombre_plato,
+        descripcion: item.descripcion || 'Servicio adicional', precio_unitario: Number(item.precio_unitario), cantidad: qty,
+      });
       renderCarrito();
     }
 
     function cambiarCantidadCarrito(idx, val) {
       const n = parseInt(val, 10);
-      if (!isNaN(n) && n > 0) {
-        state.cart[idx].cantidad = n;
-        renderCarrito();
-      }
+      if (!isNaN(n) && n > 0) { state.cart[idx].cantidad = n; renderCarrito(); }
     }
-
-    function eliminarItemCarrito(idx) {
-      state.cart.splice(idx, 1);
-      renderCarrito();
-    }
-
-    function limpiarCarrito() {
-      state.cart = [];
-      renderCarrito();
-    }
+    function eliminarItemCarrito(idx) { state.cart.splice(idx, 1); renderCarrito(); }
+    function limpiarCarrito() { state.cart = []; renderCarrito(); }
 
     function renderCarrito() {
       const sym = monedaSym();
       const tbody = document.getElementById('cartTableBody');
       if (!state.cart.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Aún no has agregado cubiertos ni adicionales.</td></tr>';
-        document.getElementById('cartTotalBar').innerHTML = '<span>Agrega uno o varios cubiertos (predefinidos o personalizados) para cotizar.</span>';
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-secondary);">Aún no hay cubiertos ni servicios agregados.</td></tr>';
+        document.getElementById('cartTotalBar').innerHTML = 'Agrega uno o varios cubiertos (predefinidos o personalizados) para cotizar.';
         return;
       }
-      let total = 0;
-      let totalPax = 0;
+      let total = 0, totalPax = 0;
       tbody.innerHTML = state.cart.map((it, idx) => {
         const sub = it.precio_unitario * it.cantidad;
         total += sub;
         if (!it.es_servicio_adicional) totalPax += it.cantidad;
         const badge = it.es_personalizado
-          ? '<span class="badge custom">Personalizado</span>'
-          : (it.es_servicio_adicional ? '<span class="badge extra">Adicional</span>' : `<span class="badge">${it.codigo_plato}</span>`);
+          ? '<span class="badge badge-warning">Personalizado</span>'
+          : (it.es_servicio_adicional ? '<span class="badge badge-info">Adicional</span>' : `<span class="badge badge-primary">${it.codigo_plato}</span>`);
         return `
           <tr>
-            <td>${badge} <strong>${it.nombre}</strong>
-              ${it.descripcion ? `<div style="font-size:11px;color:var(--muted);">${it.descripcion}</div>` : ''}
+            <td>${badge} <strong style="color:var(--text-primary);">${it.nombre}</strong>
+              ${it.descripcion ? `<div style="font-size:0.73rem;color:var(--text-secondary);margin-top:2px;">${it.descripcion}</div>` : ''}
             </td>
-            <td><input type="number" min="1" value="${it.cantidad}" style="width:62px;padding:4px 6px;" onchange="cambiarCantidadCarrito(${idx}, this.value)"></td>
+            <td><input type="number" min="1" value="${it.cantidad}" style="width:66px;padding:0.35rem 0.5rem;" onchange="cambiarCantidadCarrito(${idx}, this.value)"></td>
             <td>${sym}${it.precio_unitario.toFixed(2)}</td>
-            <td><strong>${sym}${sub.toFixed(2)}</strong></td>
-            <td><button class="danger-ghost" onclick="eliminarItemCarrito(${idx})">&times;</button></td>
+            <td><strong style="color:var(--success-color);">${sym}${sub.toFixed(2)}</strong></td>
+            <td><button class="btn btn-danger btn-sm" style="padding:0.25rem 0.5rem;" onclick="eliminarItemCarrito(${idx})">&times;</button></td>
           </tr>
         `;
       }).join('');
-
-      if (totalPax > 0) {
-        document.getElementById('autoPax').value = totalPax;
-      }
+      if (totalPax > 0) document.getElementById('autoPax').value = totalPax;
       const brand = state.brands[state.activeBrandId];
       const pct = brand ? Number(brand.porcentaje_adelanto_default) : 0.5;
       document.getElementById('cartTotalBar').innerHTML = `
-        <div><strong>Comensales:</strong> ${totalPax} pers. &bull; <strong>Ítems:</strong> ${state.cart.length}</div>
-        <div><strong>Total estimado:</strong> ${sym}${total.toFixed(2)} &bull; <span style="color:var(--muted);">Adelanto (${Math.round(pct*100)}%): ${sym}${(total*pct).toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div><strong>Comensales:</strong> ${totalPax} pers. &bull; <strong>Ítems:</strong> ${state.cart.length}</div>
+          <div>
+            <strong style="font-size:1.05rem;color:var(--success-color);">Total: ${sym}${total.toFixed(2)}</strong>
+            <span style="margin-left:8px;color:var(--text-secondary);">Adelanto (${Math.round(pct*100)}%): ${sym}${(total*pct).toFixed(2)}</span>
+          </div>
+        </div>
       `;
     }
 
     async function loadReservasActivas() {
       if (!state.activeBrandId) return;
-      const res = await apiFetch(`/api/marcas/${state.activeBrandId}/reservas`);
-      state.reservas = res.reservas || [];
-      document.getElementById('reservasTableBody').innerHTML = state.reservas.map(r =>
-        `<tr>
-          <td>${r.dia_reserva}<br><span style="font-size:11.5px;color:var(--muted);">${r.hora_inicio}–${r.hora_fin}</span></td>
-          <td><strong>${r.sede_nombre}</strong><br><span class="badge">${r.salon}</span></td>
-          <td>${r.nombre_cliente || '-'} (${r.cantidad_comensales || '-'} pax)</td>
-          <td><code>${r.id_cotizacion}</code></td>
-        </tr>`
-      ).join('') || '<tr><td colspan="4" style="color:var(--muted);">Sin reservas registradas todavía.</td></tr>';
+      const [resR, resC] = await Promise.all([
+        apiFetch(`/api/marcas/${state.activeBrandId}/reservas`),
+        apiFetch(`/api/marcas/${state.activeBrandId}/cotizaciones`),
+      ]);
+      state.reservas = resR.reservas || [];
+      state.cotizaciones = Object.fromEntries((resC.cotizaciones || []).map(c => [c.id_cotizacion, c]));
+      document.getElementById('statReservas').textContent = state.reservas.length;
+
+      document.getElementById('reservasTableBody').innerHTML = state.reservas.map(r => {
+        const cot = state.cotizaciones[r.id_cotizacion];
+        const hasPdf = Boolean(cot?.pdf_contrato_path);
+        const pdfBtn = hasPdf
+          ? `<a class="btn btn-success btn-sm" href="${API_BASE}/api/contratos/pdf/${state.activeBrandId}/${r.id_cotizacion}" target="_blank" rel="noopener">Abrir PDF</a>`
+          : `<button class="btn btn-outline btn-sm" onclick="emitirPdfDesdeAgenda('${r.id_cotizacion}')">Emitir PDF</button>`;
+        return `
+          <tr>
+            <td><strong>${r.dia_reserva}</strong><div style="font-size:0.75rem;color:var(--text-secondary);">${r.hora_inicio} – ${r.hora_fin}</div></td>
+            <td><strong>${r.sede_nombre}</strong><div><span class="badge badge-primary">${r.salon}</span></div></td>
+            <td>${r.nombre_cliente || '-'}<div style="font-size:0.75rem;color:var(--text-secondary);">${r.cantidad_comensales || '-'} personas</div></td>
+            <td><code>${r.id_cotizacion}</code></td>
+            <td>${pdfBtn}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" style="color:var(--text-secondary);">Sin reservas registradas todavía.</td></tr>';
     }
 
-    document.getElementById('brandSelect').addEventListener('change', async (e) => {
-      state.activeBrandId = e.target.value;
-      await refreshActiveBrandUI();
-    });
+    async function emitirPdfDesdeAgenda(idCot) {
+      try {
+        await apiFetch(`/api/marcas/${state.activeBrandId}/contratos/${idCot}/pdf`, {
+          method: 'POST', body: JSON.stringify({ plazo_horas_adelanto: 24 }),
+        });
+        await loadReservasActivas();
+        window.open(`${API_BASE}/api/contratos/pdf/${state.activeBrandId}/${idCot}`, '_blank');
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    }
 
+    /* ============================================================
+       FLUJO TRANSACCIONAL CON MODALES HITL 1 & HITL 2
+       ============================================================ */
     async function verificarDisponibilidad() {
       if (!state.activeBrandId) return;
-      const out = document.getElementById('autoOutput');
       try {
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/disponibilidad`, {
           method: 'POST',
@@ -1043,30 +1795,25 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
             hora_fin: document.getElementById('autoHoraFin').value,
           }),
         });
-        out.innerHTML = res.disponible
-          ? `<div class="summary-box ok"><strong>Disponible:</strong> El ambiente <b>${res.salon}</b> en <code>${res.sede_id}</code> está libre (${res.zona_horaria}).</div>`
-          : `<div class="summary-box error"><strong>Horario Ocupado:</strong> Existen ${res.conflictos.length} conflicto(s) en <b>${res.salon}</b>.</div>`;
+        if (res.disponible) {
+          showAlert(`Ambiente "${res.salon}" DISPONIBLE para el horario solicitado (${res.zona_horaria}).`, 'success');
+        } else {
+          showAlert(`Horario OCUPADO en "${res.salon}": existen ${res.conflictos.length} conflicto(s) registrados.`, 'error');
+        }
       } catch (err) {
-        out.innerHTML = `<div class="summary-box error">${err.message}</div>`;
+        showAlert(err.message, 'error');
       }
     }
 
-    async function paso1Cotizar() {
-      if (!state.activeBrandId) return;
-      const out = document.getElementById('autoOutput');
-      const hitl = document.getElementById('hitlControls');
+    async function paso1Cotizar(openHitl = true) {
+      if (!state.activeBrandId) return false;
       if (!state.cart.length) {
-        out.innerHTML = `<div class="summary-box error">Agrega al menos un cubierto (predefinido o personalizado) al resumen antes de cotizar.</div>`;
-        return;
+        showAlert('Agrega al menos un cubierto (predefinido o personalizado) al resumen antes de cotizar.', 'warning');
+        return false;
       }
       const itemsPayload = state.cart.map(it =>
         it.es_personalizado
-          ? {
-              es_personalizado: true,
-              nombre_personalizado: it.nombre_personalizado,
-              codigos_componentes: it.codigos_componentes,
-              cantidad: it.cantidad,
-            }
+          ? { es_personalizado: true, nombre_personalizado: it.nombre_personalizado, codigos_componentes: it.codigos_componentes, cantidad: it.cantidad }
           : { codigo_plato: it.codigo_plato, cantidad: it.cantidad }
       );
       const pax = parseInt(document.getElementById('autoPax').value, 10) || 1;
@@ -1088,35 +1835,55 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
         state.lastCotizacion = cot;
         state.lastReserva = null;
         const sym = monedaSym();
-        out.innerHTML = `
+        document.getElementById('autoOutput').innerHTML = `
           <div class="summary-box">
-            <strong>Cotización Generada:</strong> <code>${cot.id_cotizacion}</code><br>
-            <strong>Marca:</strong> ${cot.marca_nombre} &bull; <strong>Local:</strong> ${cot.sede_nombre}<br>
-            <strong>Cliente:</strong> ${cot.nombre_cliente} (${cot.cantidad_comensales} personas)<br>
-            <strong>Subtotal (sin IGV):</strong> ${sym}${cot.subtotal_sin_igv.toFixed(2)} &bull;
-            <strong>IGV:</strong> ${sym}${cot.igv_monto.toFixed(2)} &bull;
-            <strong>TOTAL:</strong> ${sym}${cot.total_cotizacion.toFixed(2)}<br>
-            <strong>Adelanto (${Math.round(cot.porcentaje_adelanto * 100)}%):</strong> ${sym}${cot.monto_adelanto.toFixed(2)} &bull;
-            <strong>Saldo:</strong> ${sym}${cot.saldo_pendiente.toFixed(2)}
-          </div>
-        `;
-        hitl.innerHTML = `
-          <div class="hitl-card">
-            <strong>Pausa HITL 1 (Aprobación de Cotización):</strong> Confirma para bloquear el ambiente <b>${document.getElementById('autoSalon').value}</b> el ${document.getElementById('autoFecha').value}.
-            <div class="actions-row">
-              <button onclick="paso2Reservar()">Aprobar HITL 1 y Reservar Ambiente</button>
+            <strong>Cotización:</strong> <code>${cot.id_cotizacion}</code> &bull; <span class="badge badge-warning">HITL 1 Pendiente</span><br>
+            <strong>Cliente:</strong> ${cot.nombre_cliente} (${cot.cantidad_comensales} pers.)<br>
+            <strong>Subtotal:</strong> ${sym}${cot.subtotal_sin_igv.toFixed(2)} &bull; <strong>IGV:</strong> ${sym}${cot.igv_monto.toFixed(2)} &bull;
+            <strong style="color:var(--success-color);">TOTAL: ${sym}${cot.total_cotizacion.toFixed(2)}</strong><br>
+            <strong>Adelanto (${Math.round(cot.porcentaje_adelanto*100)}%):</strong> ${sym}${cot.monto_adelanto.toFixed(2)} &bull; <strong>Saldo:</strong> ${sym}${cot.saldo_pendiente.toFixed(2)}
+            <div style="margin-top:0.75rem;">
+              <button class="btn btn-primary btn-sm" onclick="renderHitl1Modal()">Abrir Confirmación HITL 1</button>
             </div>
           </div>
         `;
+        if (openHitl) renderHitl1Modal();
+        return true;
       } catch (err) {
-        out.innerHTML = `<div class="summary-box error">${err.message}</div>`;
+        showAlert(err.message, 'error');
+        return false;
       }
     }
 
-    async function paso2Reservar() {
-      if (!state.lastCotizacion) return;
-      const hitl = document.getElementById('hitlControls');
+    function renderHitl1Modal() {
+      const cot = state.lastCotizacion;
       const sym = monedaSym();
+      const salon = document.getElementById('autoSalon').value;
+      const fecha = document.getElementById('autoFecha').value;
+      const hi = document.getElementById('autoHoraInicio').value;
+      const hf = document.getElementById('autoHoraFin').value;
+      document.getElementById('hitlModalBody').innerHTML = `
+        <div class="badge badge-warning" style="margin-bottom:0.75rem;">Pausa HITL 1 · Aprobación de Cotización</div>
+        <h2 style="font-size:1.35rem;margin-bottom:0.4rem;">¿Confirmar y Bloquear Ambiente?</h2>
+        <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:1.1rem;">
+          Cotización <code>${cot.id_cotizacion}</code> por <strong style="color:var(--success-color);">${sym}${cot.total_cotizacion.toFixed(2)}</strong>
+        </p>
+        <div class="sub-box" style="text-align:left;font-size:0.84rem;">
+          <div><strong>Cliente:</strong> ${cot.nombre_cliente} (${cot.cantidad_comensales} personas)</div>
+          <div><strong>Ambiente:</strong> ${salon}</div>
+          <div><strong>Fecha y Hora:</strong> ${fecha} de ${hi} a ${hf}</div>
+          <div><strong>Adelanto (${Math.round(cot.porcentaje_adelanto*100)}%):</strong> ${sym}${cot.monto_adelanto.toFixed(2)}</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:1.1rem;">
+          <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modalHitlFlow')">Cancelar</button>
+          <button class="btn btn-primary" style="flex:2;" onclick="paso2Reservar(true)">Aprobar HITL 1 y Reservar</button>
+        </div>
+      `;
+      openModal('modalHitlFlow');
+    }
+
+    async function paso2Reservar(openHitl2 = true) {
+      if (!state.lastCotizacion) return false;
       try {
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/reservas`, {
           method: 'POST',
@@ -1131,59 +1898,98 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
         });
         state.lastReserva = res.reserva;
         await loadReservasActivas();
-        hitl.innerHTML = `
+        document.getElementById('autoOutput').innerHTML = `
           <div class="summary-box ok">
             <strong>HITL 1 Aprobado — Ambiente Bloqueado:</strong> <code>${res.reserva.calendar_event_id}</code><br>
-            ${res.reserva.sede_nombre} &rarr; ${res.reserva.salon} (${res.reserva.dia_reserva} ${res.reserva.hora_inicio}–${res.reserva.hora_fin})
-          </div>
-          <div class="hitl-card">
-            <strong>Pausa HITL 2 (Validación de Adelanto):</strong> Verifica el abono de <b>${sym}${state.lastCotizacion.monto_adelanto.toFixed(2)}</b> antes de emitir el Contrato PDF oficial.
-            <div class="actions-row">
-              <button class="accent" onclick="paso3EmitirPdf()">Validar HITL 2 y Emitir Contrato PDF</button>
+            ${res.reserva.sede_nombre} &rarr; <strong>${res.reserva.salon}</strong> (${res.reserva.dia_reserva} ${res.reserva.hora_inicio}–${res.reserva.hora_fin})
+            <div style="margin-top:0.75rem;">
+              <button class="btn btn-success btn-sm" onclick="renderHitl2Modal()">Validar Adelanto (HITL 2) y Emitir PDF</button>
             </div>
           </div>
         `;
+        if (openHitl2) renderHitl2Modal();
+        return true;
       } catch (err) {
-        hitl.innerHTML = `<div class="summary-box error">${err.message}</div>`;
+        closeModal('modalHitlFlow');
+        showAlert(err.message, 'error');
+        return false;
       }
+    }
+
+    function renderHitl2Modal() {
+      const cot = state.lastCotizacion;
+      const sym = monedaSym();
+      document.getElementById('hitlModalBody').innerHTML = `
+        <div class="badge badge-success" style="margin-bottom:0.75rem;">Pausa HITL 2 · Validación de Adelanto</div>
+        <h2 style="font-size:1.35rem;margin-bottom:0.4rem;">Emitir Contrato Oficial PDF</h2>
+        <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:1.1rem;">
+          Confirma el adelanto de <strong style="color:var(--primary-color);">${sym}${cot.monto_adelanto.toFixed(2)}</strong> para generar el PDF en formato A4 Horizontal.
+        </p>
+        <div class="sub-box" style="text-align:left;font-size:0.84rem;">
+          <div><strong>Agenda ID:</strong> <code>${state.lastReserva.calendar_event_id}</code></div>
+          <div><strong>Saldo pendiente (24h antes):</strong> ${sym}${cot.saldo_pendiente.toFixed(2)}</div>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:1.1rem;">
+          <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modalHitlFlow')">Más tarde</button>
+          <button class="btn btn-success" style="flex:2;" onclick="paso3EmitirPdf()">Confirmar HITL 2 y Generar PDF</button>
+        </div>
+      `;
+      openModal('modalHitlFlow');
     }
 
     async function paso3EmitirPdf() {
       if (!state.lastCotizacion) return;
-      const hitl = document.getElementById('hitlControls');
       try {
         const idCot = state.lastCotizacion.id_cotizacion;
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/contratos/${idCot}/pdf`, {
           method: 'POST',
           body: JSON.stringify({ plazo_horas_adelanto: 24 }),
         });
-        const downloadUrl = `${API_BASE}/api/contratos/pdf/${state.activeBrandId}/${idCot}`;
-        hitl.innerHTML = `
+        await loadReservasActivas();
+        const url = `${API_BASE}/api/contratos/pdf/${state.activeBrandId}/${idCot}`;
+        document.getElementById('autoOutput').innerHTML = `
           <div class="summary-box ok">
-            <strong>HITL 2 Validado — Contrato PDF Emitido:</strong><br>
-            Marca: <b>${res.marca}</b> &bull; Cotización: <code>${idCot}</code>
-            <div class="actions-row">
-              <a class="btn" href="${downloadUrl}" target="_blank" rel="noopener">Abrir / Descargar Contrato PDF</a>
+            <strong>Contrato PDF Emitido (HITL 1 &amp; HITL 2 verificados)</strong><br>
+            Marca: <strong>${res.marca}</strong> &bull; Cotización: <code>${idCot}</code>
+            <div style="margin-top:0.75rem;">
+              <a class="btn btn-success btn-sm" href="${url}" target="_blank" rel="noopener">Abrir / Descargar Contrato PDF</a>
             </div>
           </div>
         `;
+        document.getElementById('hitlModalBody').innerHTML = `
+          <div class="alert-icon-circle" style="background:var(--success-subtle);color:var(--success-color);box-shadow:0 0 24px var(--success-glow);">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h2 style="font-size:1.35rem;margin-bottom:0.4rem;">¡Contrato PDF Listo!</h2>
+          <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:1.25rem;">
+            Documento generado con el diseño horizontal y branding de <strong>${res.marca}</strong>.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:0.65rem;">
+            <a class="btn btn-success" style="width:100%;padding:0.85rem;" href="${url}" target="_blank" rel="noopener">Abrir / Descargar Contrato PDF</a>
+            <button class="btn btn-outline" style="width:100%;" onclick="closeModal('modalHitlFlow')">Cerrar</button>
+          </div>
+        `;
+        openModal('modalHitlFlow');
       } catch (err) {
-        hitl.innerHTML = `<div class="summary-box error">${err.message}</div>`;
+        closeModal('modalHitlFlow');
+        showAlert(err.message, 'error');
       }
     }
 
     async function ejecutarFlujoCompleto() {
-      await paso1Cotizar();
-      if (state.lastCotizacion) {
-        await paso2Reservar();
-        if (state.lastReserva) await paso3EmitirPdf();
+      const ok1 = await paso1Cotizar(false);
+      if (ok1) {
+        const ok2 = await paso2Reservar(false);
+        if (ok2) await paso3EmitirPdf();
       }
     }
 
+    /* ============================================================
+       ONBOARDING MARCAS, AMBIENTES & CSV
+       ============================================================ */
     async function registrarNuevaMarca() {
-      const fb = document.getElementById('brandFeedback');
       const nombre = document.getElementById('newBrandName').value.trim();
-      if (!nombre) { fb.textContent = 'Ingresa el nombre comercial.'; return; }
+      if (!nombre) { showAlert('Ingresa el nombre comercial de la marca.', 'warning'); return; }
       const rawId = document.getElementById('newBrandId').value.trim() || nombre;
       const marcaId = rawId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       try {
@@ -1205,50 +2011,36 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
           .split(',').map(s => s.trim()).filter(Boolean);
         await apiFetch(`/api/marcas/${marcaId}/sedes`, {
           method: 'POST',
-          body: JSON.stringify({
-            sede_id: sedeId,
-            nombre_sede: sedeNombre,
-            direccion: document.getElementById('newSedeDir').value.trim() || 'Dirección por definir',
-            salones,
-          }),
+          body: JSON.stringify({ sede_id: sedeId, nombre_sede: sedeNombre, direccion: document.getElementById('newSedeDir').value.trim() || 'Por definir', salones }),
         });
-        fb.style.color = 'var(--ok)';
-        fb.textContent = `Marca "${nombre}" (${marcaId}) creada con ${salones.length} ambiente(s).`;
+        closeModal('modalNewBrand');
         await cargarMarcas(marcaId);
+        showAlert(`Marca "${nombre}" creada y activada con ${salones.length} ambiente(s).`, 'success');
       } catch (err) {
-        fb.style.color = 'var(--err)';
-        fb.textContent = 'Error: ' + err.message;
+        showAlert(err.message, 'error');
       }
     }
 
     async function actualizarSalonesSede() {
-      const fb = document.getElementById('editSalonesFeedback');
-      const sedeId = document.getElementById('editSalonesSede').value;
+      const sedeId = document.getElementById('editSalonesSedeId').value;
       const salones = document.getElementById('editSalonesList').value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!sedeId || !salones.length) { fb.textContent = 'Selecciona un local e ingresa al menos un ambiente.'; return; }
+      if (!sedeId || !salones.length) { showAlert('Ingresa al menos un ambiente/salón.', 'warning'); return; }
       try {
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/sedes/${sedeId}/salones`, {
           method: 'PUT',
-          body: JSON.stringify({
-            salones,
-            reemplazar: document.getElementById('replaceSalonesCheck').checked,
-          }),
+          body: JSON.stringify({ salones, reemplazar: document.getElementById('replaceSalonesCheck').checked }),
         });
-        fb.style.color = 'var(--ok)';
-        fb.textContent = `Local actualizado: ${res.sede.salones.join(', ')}`;
-        document.getElementById('editSalonesList').value = '';
+        closeModal('modalAmbientes');
         await cargarMarcas(state.activeBrandId);
+        showAlert(`Ambientes actualizados: ${res.sede.salones.join(', ')}`, 'success');
       } catch (err) {
-        fb.style.color = 'var(--err)';
-        fb.textContent = 'Error: ' + err.message;
+        showAlert(err.message, 'error');
       }
     }
 
     async function agregarSedeAMarcaActiva() {
-      const fb = document.getElementById('sedeFeedback');
-      if (!state.activeBrandId) return;
       const sedeNombre = document.getElementById('addSedeName').value.trim();
-      if (!sedeNombre) { fb.textContent = 'Ingresa el nombre del local.'; return; }
+      if (!sedeNombre) { showAlert('Ingresa el nombre del local.', 'warning'); return; }
       const sedeId = document.getElementById('addSedeId').value.trim() ||
         sedeNombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const salones = (document.getElementById('addSedeSalones').value || 'Salón Principal')
@@ -1256,19 +2048,16 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       try {
         await apiFetch(`/api/marcas/${state.activeBrandId}/sedes`, {
           method: 'POST',
-          body: JSON.stringify({
-            sede_id: sedeId,
-            nombre_sede: sedeNombre,
-            direccion: document.getElementById('addSedeDir').value.trim() || 'Por definir',
-            salones,
-          }),
+          body: JSON.stringify({ sede_id: sedeId, nombre_sede: sedeNombre, direccion: document.getElementById('addSedeDir').value.trim() || 'Por definir', salones }),
         });
-        fb.style.color = 'var(--ok)';
-        fb.textContent = `Local "${sedeNombre}" agregado con ${salones.length} ambiente(s).`;
+        document.getElementById('addSedeId').value = '';
+        document.getElementById('addSedeName').value = '';
+        document.getElementById('addSedeDir').value = '';
+        document.getElementById('addSedeSalones').value = '';
         await cargarMarcas(state.activeBrandId);
+        showAlert(`Local "${sedeNombre}" agregado con ${salones.length} ambiente(s).`, 'success');
       } catch (err) {
-        fb.style.color = 'var(--err)';
-        fb.textContent = 'Error: ' + err.message;
+        showAlert(err.message, 'error');
       }
     }
 
@@ -1281,8 +2070,6 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
     }
 
     async function importarCsvCarta() {
-      const fb = document.getElementById('csvFeedback');
-      if (!state.activeBrandId) return;
       try {
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/carta/importar`, {
           method: 'POST',
@@ -1291,18 +2078,14 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
             reemplazar_carta: document.getElementById('replaceCartaCheck').checked,
           }),
         });
-        fb.style.color = 'var(--ok)';
-        fb.textContent = `Importados ${res.platos_cargados} ítems (total en carta: ${res.total_en_carta}).`;
         await cargarMarcas(state.activeBrandId);
+        showAlert(`Importados ${res.platos_cargados} ítems (total en carta: ${res.total_en_carta}).`, 'success');
       } catch (err) {
-        fb.style.color = 'var(--err)';
-        fb.textContent = 'Error: ' + err.message;
+        showAlert(err.message, 'error');
       }
     }
 
     async function importarCsvComponentes() {
-      const fb = document.getElementById('compCsvFeedback');
-      if (!state.activeBrandId) return;
       try {
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/componentes/importar`, {
           method: 'POST',
@@ -1311,22 +2094,22 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
             reemplazar_componentes: document.getElementById('replaceCompCheck').checked,
           }),
         });
-        fb.style.color = 'var(--ok)';
-        fb.textContent = `Importados ${res.componentes_cargados} componentes (total: ${res.total_componentes}).`;
         await cargarMarcas(state.activeBrandId);
+        showAlert(`Importados ${res.componentes_cargados} componentes (total: ${res.total_componentes}).`, 'success');
       } catch (err) {
-        fb.style.color = 'var(--err)';
-        fb.textContent = 'Error: ' + err.message;
+        showAlert(err.message, 'error');
       }
     }
 
+    /* ============================================================
+       CHAT SUPERVISOR DEEP AGENT
+       ============================================================ */
     function updateChatHeader() {
       const sedeId = document.getElementById('autoSede').value || 'general';
       document.getElementById('chatThreadInfo').textContent = state.activeBrandId
         ? `thread_id aislado: ${state.activeBrandId}:${sedeId}:${state.sessionId}`
         : '';
     }
-
     function appendChatMsg(role, text) {
       const box = document.getElementById('chatBox');
       const div = document.createElement('div');
@@ -1335,49 +2118,45 @@ BEB-01,Bebida,Vaso de chicha morada,PEN,4.50,Si,Si</textarea>
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
-
     async function enviarMensajeChat(resumeDecision = null) {
       if (!state.activeBrandId) return;
       const input = document.getElementById('chatInput');
       const mensaje = resumeDecision ? 'Continuar tras decisión HITL' : input.value.trim();
       if (!mensaje) return;
-      if (!resumeDecision) {
-        appendChatMsg('user', mensaje);
-        input.value = '';
-      }
+      if (!resumeDecision) { appendChatMsg('user', mensaje); input.value = ''; }
       const sedeId = document.getElementById('autoSede').value || 'general';
       try {
         const res = await apiFetch(`/api/marcas/${state.activeBrandId}/chat`, {
           method: 'POST',
-          body: JSON.stringify({
-            mensaje,
-            sede_id: sedeId,
-            session_id: state.sessionId,
-            resume_decision: resumeDecision,
-          }),
+          body: JSON.stringify({ mensaje, sede_id: sedeId, session_id: state.sessionId, resume_decision: resumeDecision }),
         });
         appendChatMsg('agent', res.respuesta || '(Sin respuesta)');
         const todosHtml = (res.todos || []).map(t =>
           `<li>${typeof t === 'string' ? t : `${t.tarea || t.content || JSON.stringify(t)} [${t.estado || t.status || ''}]`}</li>`
         ).join('');
         const hitlHtml = res.hitl_interrupt
-          ? `<div class="hitl-card"><strong>Interrupción HITL detectada:</strong> ${res.hitl_interrupt.join(' | ')}
-              <div class="actions-row">
-                <button onclick='enviarMensajeChat({approved:true})'>Aprobar Acción</button>
-                <button class="secondary" onclick='enviarMensajeChat({approved:false})'>Rechazar</button>
+          ? `<div class="summary-box" style="margin-top:0.8rem;"><strong>Interrupción HITL:</strong> ${res.hitl_interrupt.join(' | ')}
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button class="btn btn-success btn-sm" onclick='enviarMensajeChat({approved:true})'>Aprobar</button>
+                <button class="btn btn-danger btn-sm" onclick='enviarMensajeChat({approved:false})'>Rechazar</button>
               </div></div>`
           : '';
         document.getElementById('chatMetaPanel').innerHTML = `
-          <div><strong>Thread ID:</strong> <code>${res.thread_id}</code></div>
-          <div><strong>Modo:</strong> <span class="badge">${res.mode}</span> &bull; <strong>Estado:</strong> <span class="badge">${res.status}</span></div>
-          <div><strong>Subagentes:</strong> ${(res.subagents || []).join(', ')}</div>
-          ${todosHtml ? `<div style="margin-top:8px;"><strong>Plan (write_todos):</strong><ul class="todo-list">${todosHtml}</ul></div>` : ''}
+          <div style="margin-bottom:6px;"><strong>Thread ID:</strong> <code>${res.thread_id}</code></div>
+          <div style="margin-bottom:6px;"><span class="badge badge-info">${res.mode}</span> <span class="badge badge-success">${res.status}</span></div>
+          <div style="margin-bottom:8px;"><strong>Subagentes:</strong> ${(res.subagents || []).join(', ')}</div>
+          ${todosHtml ? `<div><strong>Plan (write_todos):</strong><ul style="padding-left:1.2rem;margin-top:6px;">${todosHtml}</ul></div>` : ''}
           ${hitlHtml}
         `;
       } catch (err) {
         appendChatMsg('agent', 'Error: ' + err.message);
       }
     }
+
+    document.getElementById('brandSelect').addEventListener('change', async (e) => {
+      state.activeBrandId = e.target.value;
+      await refreshActiveBrandUI();
+    });
 
     cargarMarcas();
   </script>
