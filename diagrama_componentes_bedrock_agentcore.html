@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagrama de Componentes UML — El Mochica de Doña Fresia en Bedrock AgentCore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Utilitarian engineering explainer · UML 2.x component diagram · IBM Plex Sans + IBM Plex Mono · crisp #FFFFFF / #F4F6F8 + Mochica #7A0C0C & AWS Cobalt #1D4ED8 · 0px radius · 1px hairlines · inline SVG UML diagram */
+    :root {
+      --paper: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #1E293B;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --accent: #7A0C0C;
+      --accent-text: #680909;
+      --accent-2: #1D4ED8;
+      --accent-2-text: #1E3A8A;
+      --band-bg: #F4F6F8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      column-gap: 24px;
+    }
+
+    .col-full { grid-column: 1 / -1; }
+
+    h1 {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 16px 0;
+      text-wrap: balance;
+    }
+
+    .deck {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ink2);
+      max-width: 68ch;
+      margin: 0 0 28px 0;
+    }
+
+    .sec {
+      grid-column: 1 / -1;
+      margin-top: 56px;
+    }
+
+    h2 {
+      font-size: clamp(24px, 2.5vw, 30px);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin: 0 0 18px 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--hair);
+    }
+
+    p {
+      margin: 0 0 16px 0;
+      color: var(--ink2);
+      max-width: 68ch;
+    }
+
+    a {
+      color: var(--accent-2-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13.5px;
+      color: var(--accent-text);
+      background: #F1F5F9;
+      padding: 1px 5px;
+    }
+
+    figure {
+      margin: 20px 0 16px 0;
+      padding: 0;
+    }
+
+    .fig-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 14px 0;
+    }
+
+    figcaption {
+      font-size: 13px;
+      color: var(--mute);
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    svg.uml-diagram {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0 12px 0;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px 12px 0;
+      border-bottom: 1px solid var(--hair);
+      vertical-align: top;
+      font-size: 14.5px;
+      color: var(--ink2);
+    }
+
+    th {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .band-full {
+      grid-column: 1 / -1;
+      background: var(--band-bg);
+      margin: 56px calc(-1 * clamp(24px, 10.4vw, 112px)) 0;
+      padding: 36px clamp(24px, 10.4vw, 112px);
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .band-full h2 {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    ol.sources {
+      margin: 16px 0 0 0;
+      padding-left: 22px;
+      max-width: 72ch;
+    }
+
+    ol.sources li {
+      margin-bottom: 10px;
+      font-size: 14.5px;
+      color: var(--ink2);
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header class="col-full">
+    <h1>Diagrama de componentes UML: módulos, interfaces y contratos MCP en Amazon Bedrock AgentCore</h1>
+    <p class="deck">
+      Descomposición estructural del sistema de <strong>El Mochica de Doña Fresia</strong> mostrando cada componente de software, sus interfaces provistas y requeridas, y su acoplamiento con <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html" target="_blank" rel="noopener noreferrer">AgentCore Runtime</a>, <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html" target="_blank" rel="noopener noreferrer">AgentCore Gateway</a> y <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html" target="_blank" rel="noopener noreferrer">AgentCore Memory</a>.
+    </p>
+  </header>
+
+  <section class="sec" style="margin-top: 8px;">
+    <figure>
+      <div class="fig-title">Cada módulo expone contratos explícitos entre el Frontend, el Supervisor Deep Agent y el Servidor FastMCP</div>
+      <svg class="uml-diagram" viewBox="0 0 1000 760" width="100%" role="img" aria-label="Diagrama de componentes UML del sistema multiagente en Amazon Bedrock AgentCore Runtime">
+        <defs>
+          <marker id="dep-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+          </marker>
+          <marker id="blue-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1D4ED8" stroke-width="1.5"/>
+          </marker>
+          <!-- Icono estándar UML de Componente -->
+          <g id="uml-icon">
+            <rect x="0" y="0" width="16" height="18" fill="#FFFFFF" stroke="#475569" stroke-width="1.2"/>
+            <rect x="-4" y="3" width="8" height="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.2"/>
+            <rect x="-4" y="11" width="8" height="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.2"/>
+          </g>
+          <g id="uml-icon-dark">
+            <rect x="0" y="0" width="16" height="18" fill="#7A0C0C" stroke="#FDE68A" stroke-width="1.2"/>
+            <rect x="-4" y="3" width="8" height="4" fill="#7A0C0C" stroke="#FDE68A" stroke-width="1.2"/>
+            <rect x="-4" y="11" width="8" height="4" fill="#7A0C0C" stroke="#FDE68A" stroke-width="1.2"/>
+          </g>
+        </defs>
+
+        <!-- SUBSISTEMA 1: PRESENTACIÓN Y API -->
+        <rect x="20" y="16" width="960" height="106" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+        <text x="34" y="36" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#475569">&laquo;subsystem&raquo; Capa de Presentación y Entrada</text>
+
+        <!-- Componente Panel Web -->
+        <rect x="38" y="48" width="280" height="60" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <use href="#uml-icon" x="294" y="54"/>
+        <text x="52" y="68" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">&laquo;component&raquo;</text>
+        <text x="52" y="86" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Panel Web Doña Fresia</text>
+        <text x="52" y="101" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">panel_reservas.html / Streamlit</text>
+
+        <!-- Conexión REST -->
+        <line x1="318" y1="78" x2="386" y2="78" stroke="#1E293B" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#dep-arrow)"/>
+        <text x="352" y="70" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">HTTP</text>
+
+        <!-- Componente FastAPI -->
+        <rect x="390" y="48" width="290" height="60" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <use href="#uml-icon" x="656" y="54"/>
+        <text x="404" y="68" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">&laquo;component&raquo;</text>
+        <text x="404" y="86" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Backend REST FastAPI</text>
+        <text x="404" y="101" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">app_fastapi_mcp.py (/api/chat)</text>
+
+        <!-- Interfaz requerida InvokeAgentRuntime -->
+        <line x1="680" y1="78" x2="740" y2="78" stroke="#1D4ED8" stroke-width="1.6"/>
+        <path d="M 740 70 A 8 8 0 0 1 740 86" fill="none" stroke="#1D4ED8" stroke-width="1.6"/>
+        <circle cx="752" cy="78" r="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+        <line x1="758" y1="78" x2="800" y2="78" stroke="#1D4ED8" stroke-width="1.6"/>
+        <rect x="800" y="52" width="162" height="52" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <text x="881" y="74" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1E3A8A">AWS PrivateLink</text>
+        <text x="881" y="92" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E3A8A">InvokeAgentRuntime</text>
+
+        <!-- Conexión a Runtime -->
+        <line x1="535" y1="108" x2="535" y2="152" stroke="#1D4ED8" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#blue-arrow)"/>
+        <text x="546" y="136" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E3A8A">&laquo;protocol&raquo; HTTPS / SSE (thread_id)</text>
+
+        <!-- SUBSISTEMA 2: BEDROCK AGENTCORE RUNTIME -->
+        <rect x="20" y="156" width="960" height="316" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="7,4"/>
+        <text x="34" y="178" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#1E3A8A">&laquo;executionEnvironment&raquo; Amazon Bedrock AgentCore Runtime (microVM aislada por sesión)</text>
+
+        <!-- Componente Supervisor Deep Agent -->
+        <rect x="38" y="194" width="600" height="122" fill="#7A0C0C"/>
+        <use href="#uml-icon-dark" x="612" y="202"/>
+        <text x="54" y="214" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#FDE68A">&laquo;component&raquo; Orquestador Principal</text>
+        <text x="54" y="234" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Supervisor Deep Agent (orquestador_multiagente_langgraph.py)</text>
+
+        <!-- Subcomponentes internos del Supervisor -->
+        <rect x="54" y="248" width="180" height="54" fill="#991B1B" stroke="#FCA5A5" stroke-width="1"/>
+        <text x="144" y="270" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#FFFFFF">TodoListMiddleware</text>
+        <text x="144" y="288" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#FEF3C7">write_todos()</text>
+
+        <rect x="246" y="248" width="180" height="54" fill="#991B1B" stroke="#FCA5A5" stroke-width="1"/>
+        <text x="336" y="270" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#FFFFFF">StateBackend</text>
+        <text x="336" y="288" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#FEF3C7">ls, read/write_file</text>
+
+        <rect x="438" y="248" width="186" height="54" fill="#991B1B" stroke="#FCA5A5" stroke-width="1"/>
+        <text x="531" y="270" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#FFFFFF">Cadenas LCEL &amp; Prompts</text>
+        <text x="531" y="288" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#FEF3C7">6 PromptTemplates</text>
+
+        <!-- Dependencias a Subagentes -->
+        <line x1="138" y1="316" x2="138" y2="354" stroke="#7A0C0C" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#dep-arrow)"/>
+        <line x1="338" y1="316" x2="338" y2="354" stroke="#7A0C0C" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#dep-arrow)"/>
+        <line x1="538" y1="316" x2="538" y2="354" stroke="#7A0C0C" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#dep-arrow)"/>
+        <text x="338" y="340" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#680909">&laquo;use&raquo; SubAgentMiddleware::task()</text>
+
+        <!-- Subagente 1 -->
+        <rect x="38" y="358" width="188" height="96" fill="#F8FAFC" stroke="#7A0C0C" stroke-width="1.3"/>
+        <use href="#uml-icon" x="202" y="364"/>
+        <text x="50" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">&laquo;subagent&raquo;</text>
+        <text x="50" y="396" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#680909">agente_cotizador</text>
+        <text x="50" y="416" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">Proforma 2025</text>
+        <text x="50" y="434" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">mode="isolated"</text>
+
+        <!-- Subagente 2 -->
+        <rect x="242" y="358" width="192" height="96" fill="#F8FAFC" stroke="#7A0C0C" stroke-width="1.3"/>
+        <use href="#uml-icon" x="410" y="364"/>
+        <text x="254" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">&laquo;subagent&raquo;</text>
+        <text x="254" y="396" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#680909">agente_reservas</text>
+        <text x="254" y="416" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">Salones Trujillo</text>
+        <text x="254" y="434" font-family="IBM Plex Mono, monospace" font-size="11" fill="#92400E">HITL 1: interrupt_on</text>
+
+        <!-- Subagente 3 -->
+        <rect x="450" y="358" width="188" height="96" fill="#F8FAFC" stroke="#7A0C0C" stroke-width="1.3"/>
+        <use href="#uml-icon" x="614" y="364"/>
+        <text x="462" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">&laquo;subagent&raquo;</text>
+        <text x="462" y="396" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#680909">agente_contratos_pdf</text>
+        <text x="462" y="416" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">Contrato Legal</text>
+        <text x="462" y="434" font-family="IBM Plex Mono, monospace" font-size="11" fill="#92400E">HITL 2: interrupt_on</text>
+
+        <!-- Servicios Gestionados AgentCore (Derecha) -->
+        <rect x="664" y="194" width="298" height="76" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <use href="#uml-icon" x="938" y="200"/>
+        <text x="678" y="214" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E3A8A">&laquo;awsService&raquo;</text>
+        <text x="678" y="233" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">AgentCore Memory</text>
+        <text x="678" y="252" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">Checkpoints HITL + estado de sesión</text>
+
+        <rect x="664" y="284" width="298" height="76" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <use href="#uml-icon" x="938" y="290"/>
+        <text x="678" y="304" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E3A8A">&laquo;awsService&raquo;</text>
+        <text x="678" y="323" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">AgentCore Identity</text>
+        <text x="678" y="342" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">IAM Roles + OAuth delegado SigV4</text>
+
+        <rect x="664" y="374" width="298" height="80" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <use href="#uml-icon" x="938" y="380"/>
+        <text x="678" y="394" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1E3A8A">&laquo;awsService&raquo;</text>
+        <text x="678" y="413" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">Observabilidad Dual</text>
+        <text x="678" y="432" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">CloudWatch + LangSmith (traces)</text>
+
+        <!-- Conexiones Supervisor <-> Servicios AWS -->
+        <line x1="638" y1="232" x2="664" y2="232" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="638" y1="295" x2="664" y2="322" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+        <!-- SUBSISTEMA 3: GATEWAY Y SERVIDOR MCP -->
+        <line x1="338" y1="472" x2="338" y2="512" stroke="#1D4ED8" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#blue-arrow)"/>
+        <text x="350" y="498" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E3A8A">&laquo;interface&raquo; MCP JSON-RPC (stdio / Streamable HTTP)</text>
+
+        <rect x="20" y="516" width="960" height="96" fill="#F4F6F8" stroke="#64748B" stroke-width="1.5"/>
+        <text x="34" y="536" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#334155">&laquo;subsystem&raquo; Capa de Herramientas MCP y Gateway</text>
+
+        <rect x="38" y="546" width="330" height="54" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <use href="#uml-icon" x="344" y="552"/>
+        <text x="52" y="566" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E3A8A">&laquo;component&raquo;</text>
+        <text x="52" y="585" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">AgentCore Gateway</text>
+
+        <!-- Lollipop interface entre Gateway y FastMCP -->
+        <line x1="368" y1="573" x2="412" y2="573" stroke="#1D4ED8" stroke-width="1.5"/>
+        <circle cx="420" cy="573" r="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+        <line x1="426" y1="573" x2="466" y2="573" stroke="#1D4ED8" stroke-width="1.5"/>
+
+        <rect x="466" y="546" width="496" height="54" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <use href="#uml-icon" x="938" y="552"/>
+        <text x="480" y="566" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#475569">&laquo;mcpServer&raquo; mcp_restaurant_server.py</text>
+        <text x="480" y="585" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" fill="#0F172A">FastMCP (5 Tools: Carta, Cotización, Disponibilidad, Reserva, PDF)</text>
+
+        <!-- SUBSISTEMA 4: PROVEEDORES EXTERNOS -->
+        <line x1="145" y1="612" x2="145" y2="656" stroke="#1E293B" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#dep-arrow)"/>
+        <line x1="382" y1="612" x2="382" y2="656" stroke="#1E293B" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#dep-arrow)"/>
+        <line x1="618" y1="612" x2="618" y2="656" stroke="#1E293B" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#dep-arrow)"/>
+        <line x1="855" y1="612" x2="855" y2="656" stroke="#1E293B" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#dep-arrow)"/>
+
+        <rect x="38" y="660" width="214" height="72" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <use href="#uml-icon" x="228" y="666"/>
+        <text x="50" y="680" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">&laquo;model&raquo;</text>
+        <text x="50" y="699" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Bedrock / Gemini</text>
+        <text x="50" y="717" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Converse API LLM</text>
+
+        <rect x="275" y="660" width="214" height="72" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <use href="#uml-icon" x="465" y="666"/>
+        <text x="287" y="680" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">&laquo;external&raquo;</text>
+        <text x="287" y="699" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Google Sheets</text>
+        <text x="287" y="717" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Proforma 2025 y Carta</text>
+
+        <rect x="512" y="660" width="214" height="72" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <use href="#uml-icon" x="702" y="666"/>
+        <text x="524" y="680" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">&laquo;external&raquo;</text>
+        <text x="524" y="699" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Google Calendar</text>
+        <text x="524" y="717" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Agenda Salones (UTC-5)</text>
+
+        <rect x="749" y="660" width="214" height="72" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <use href="#uml-icon" x="939" y="666"/>
+        <text x="761" y="680" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569">&laquo;artifactStore&raquo;</text>
+        <text x="761" y="699" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">ReportLab + S3</text>
+        <text x="761" y="717" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Contratos PDF Oficiales</text>
+      </svg>
+      <figcaption>
+        Diagrama de componentes UML 2.x con estereotipos (<code>&laquo;component&raquo;</code>, <code>&laquo;subsystem&raquo;</code>, <code>&laquo;executionEnvironment&raquo;</code>, <code>&laquo;mcpServer&raquo;</code>) y contratos de interfaz entre módulos.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="sec">
+    <h2>Catálogo de componentes e interfaces</h2>
+    <p>
+      Cada componente mantiene bajo acoplamiento: el frontend desconoce las herramientas MCP, el Supervisor Deep Agent delega por contrato <code>task()</code> a subagentes aislados, y el servidor FastMCP encapsula las credenciales de Google Workspace detrás de <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html" target="_blank" rel="noopener noreferrer">AgentCore Gateway</a>.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Componente</th>
+          <th style="width: 24%;">Artefacto / Archivo</th>
+          <th style="width: 26%;">Interfaz Provista</th>
+          <th style="width: 26%;">Dependencias Requeridas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Panel Web Doña Fresia</strong></td>
+          <td><code>panel_reservas_trujillo_mcp.html</code> / <code>app_streamlit_dashboard.py</code></td>
+          <td>UI de 5 pasos (Proforma, Cotización, Salón, Contrato)</td>
+          <td><code>POST /api/chat-multiagente</code> (REST)</td>
+        </tr>
+        <tr>
+          <td><strong>Backend REST FastAPI</strong></td>
+          <td><code>app_fastapi_mcp.py</code></td>
+          <td>Endpoints OpenAPI/Swagger (<code>/api/*</code>)</td>
+          <td><code>InvokeAgentRuntime</code> (AWS PrivateLink)</td>
+        </tr>
+        <tr>
+          <td><strong>Supervisor Deep Agent</strong></td>
+          <td><code>orquestador_multiagente_langgraph.py</code></td>
+          <td><code>construir_supervisor_deep_agent()</code></td>
+          <td>AgentCore Memory, LLM Converse API, Subagentes</td>
+        </tr>
+        <tr>
+          <td><strong>Subagentes Aislados (3)</strong></td>
+          <td><code>agente_cotizador</code>, <code>agente_reservas</code>, <code>agente_contratos_pdf</code></td>
+          <td>Ejecución vía <code>SubAgentMiddleware::task()</code></td>
+          <td>Herramientas MCP acotadas + <code>interrupt_on</code></td>
+        </tr>
+        <tr>
+          <td><strong>Servidor FastMCP</strong></td>
+          <td><code>mcp_restaurant_server.py</code></td>
+          <td>5 tools MCP (<code>subir_plato_carta</code> a <code>emitir_pdf</code>)</td>
+          <td>Google Sheets API, Google Calendar API, ReportLab</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="band-full">
+    <h2>Fuentes</h2>
+    <ol class="sources">
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html" target="_blank" rel="noopener noreferrer">AWS Documentation — Host agent or tools with Amazon Bedrock AgentCore Runtime</a></li>
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-mcp.html" target="_blank" rel="noopener noreferrer">AWS Documentation — Deploy MCP servers in AgentCore Runtime</a></li>
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html" target="_blank" rel="noopener noreferrer">AWS Documentation — Amazon Bedrock AgentCore Gateway</a></li>
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html" target="_blank" rel="noopener noreferrer">AWS Documentation — Amazon Bedrock AgentCore Memory</a></li>
+    </ol>
+  </section>
+
+</main>
+</body>
+</html>

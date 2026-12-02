@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plataforma Multimarca &amp; Multisede — Deep Agent + FastMCP</title>
+  <style>
+    :root {
+      --brand-primary: #7A0C0C;
+      --brand-accent: #B45309;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --ok: #15803D;
+      --err: #B91C1C;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      border-top: 4px solid var(--brand-primary);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s ease;
+    }
+    .brand-header h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--brand-primary);
+      transition: color 0.2s ease;
+    }
+    .brand-header p {
+      margin: 2px 0 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .brand-switcher {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #F1F5F9;
+      color: var(--muted);
+    }
+    .status-pill.online { background: #DCFCE7; color: var(--ok); }
+    .status-pill.offline { background: #FEE2E2; color: var(--err); }
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      transition: opacity 0.15s ease, background 0.2s ease;
+    }
+    button:hover, a.btn:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.accent { background: var(--brand-accent); }
+    button.secondary, a.btn.secondary {
+      background: #FFFFFF;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .container {
+      max-width: 1160px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px 6px 0 0;
+      padding: 10px 16px;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--brand-primary);
+      border-bottom-color: var(--brand-primary);
+      background: var(--surface);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .grid-2-tight {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      color: var(--brand-primary);
+    }
+    .field {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 8px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #F1F5F9;
+      color: var(--text);
+    }
+    .summary-box {
+      background: #F8FAFC;
+      border-left: 4px solid var(--brand-primary);
+      padding: 14px;
+      border-radius: 4px;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+    .summary-box.error { border-left-color: var(--err); background: #FEF2F2; color: var(--err); }
+    .summary-box.ok { border-left-color: var(--ok); background: #F0FDF4; }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .hitl-card {
+      border: 1px dashed var(--brand-accent);
+      background: #FFFBEB;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #F8FAFC;
+      height: 360px;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-msg {
+      max-width: 85%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--brand-primary);
+      color: #FFFFFF;
+    }
+    .chat-msg.agent {
+      align-self: flex-start;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chat-input-row input { flex: 1; }
+    .todo-list {
+      margin: 8px 0 0 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-header">
+      <h1 id="activeBrandTitle">Cargando plataforma...</h1>
+      <p id="activeBrandMeta">Plataforma Multimarca &amp; Multisede &bull; Supervisor Deep Agent + FastMCP</p>
+    </div>
+    <div class="brand-switcher">
+      <span id="apiStatus" class="status-pill">Conectando API...</span>
+      <label for="brandSelect" style="font-size:12.5px;font-weight:600;color:var(--muted);">Marca activa:</label>
+      <select id="brandSelect"></select>
+      <button class="secondary" onclick="cargarDemoSeed()">Cargar Demo</button>
+      <button class="secondary" onclick="switchTab('tab-onboarding')">+ Nueva Marca / CSV</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-auto" onclick="switchTab('tab-auto')">1. Automatización (Cotizar &rarr; HITL 1 &rarr; Reservar &rarr; HITL 2 &rarr; PDF)</button>
+      <button class="tab-btn" data-tab="tab-carta" onclick="switchTab('tab-carta')">2. Carta y Agenda de la Marca</button>
+      <button class="tab-btn" data-tab="tab-onboarding" onclick="switchTab('tab-onboarding')">3. Alta de Marca, Sedes y Carga CSV</button>
+      <button class="tab-btn" data-tab="tab-chat" onclick="switchTab('tab-chat')">4. Chat Supervisor Deep Agent</button>
+    </nav>
+
+    <!-- TAB 1: AUTOMATIZACIÓN CON HITL 1 Y HITL 2 -->
+    <section id="tab-auto" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Paso 1 &middot; Cotización y Selección de Sede</h2>
+          <div class="grid-2-tight">
+            <div class="field">
+              <label>Sede de la marca</label>
+              <select id="autoSede" onchange="renderSalones()"></select>
+            </div>
+            <div class="field">
+              <label>Salón disponible</label>
+              <select id="autoSalon"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Cliente / Razón Social</label>
+            <input id="autoCliente" value="Sra. Jessica Urquizo">
+          </div>
+          <div class="grid-2-tight">
+            <div class="field">
+              <label>DNI / RUC</label>
+              <input id="autoDoc" value="20600112233">
+            </div>
+            <div class="field">
+              <label>Teléfono</label>
+              <input id="autoTel" value="948000111">
+            </div>
+          </div>
+          <div class="grid-2-tight">
+            <div class="field">
+              <label>Comensales</label>
+              <input id="autoPax" type="number" value="15" min="1">
+            </div>
+            <div class="field">
+              <label>Fecha del evento</label>
+              <input id="autoFecha" type="date" value="2026-12-12">
+            </div>
+          </div>
+          <div class="grid-2-tight">
+            <div class="field">
+              <label>Hora inicio</label>
+              <input id="autoHoraInicio" type="time" value="13:00">
+            </div>
+            <div class="field">
+              <label>Hora fin</label>
+              <input id="autoHoraFin" type="time" value="16:30">
+            </div>
+          </div>
+          <div class="field">
+            <label>Ítem de la Carta (aislado por marca activa)</label>
+            <select id="autoPlato"></select>
+          </div>
+          <div class="field">
+            <label>Notas especiales (opcional)</label>
+            <input id="autoNotas" placeholder="Ej. Mesa decorada, menú vegetariano adicional">
+          </div>
+          <div class="actions-row">
+            <button onclick="paso1Cotizar()">1. Generar Cotización</button>
+            <button class="secondary" onclick="verificarDisponibilidad()">Verificar Disponibilidad</button>
+            <button class="accent" onclick="ejecutarFlujoCompleto()">Flujo Completo (Auto HITL)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Control Transaccional &amp; Aprobaciones HITL</h2>
+          <div id="autoOutput" style="font-size:13.5px;color:var(--muted);">
+            Selecciona una marca, su sede, horario y plato para generar una cotización real vía API FastAPI/FastMCP.
+          </div>
+          <div id="hitlControls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CARTA ACTIVA + AGENDA -->
+    <section id="tab-carta" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 style="margin:0;">Carta Vigente de <span id="cartaBrandName"></span></h2>
+            <select id="categoriaFilter" onchange="loadCartaActiva()"></select>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Código</th><th>Plato / Paquete</th><th>Categoría</th><th>Precio</th></tr>
+            </thead>
+            <tbody id="cartaTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Reservas Confirmadas de la Marca</h2>
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Sede / Salón</th><th>Cliente</th><th>Cotización</th></tr>
+            </thead>
+            <tbody id="reservasTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ONBOARDING MULTIMARCA + MULTISEDE + CARGA CSV -->
+    <section id="tab-onboarding" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Crear Nueva Marca Gastronómica</h2>
+          <div class="grid-2-tight">
+            <div class="field"><label>ID Marca (slug)</label><input id="newBrandId" placeholder="parrilladas-don-carlos"></div>
+            <div class="field"><label>Nombre Comercial</label><input id="newBrandName" placeholder="Parrilladas Don Carlos"></div>
+          </div>
+          <div class="grid-2-tight">
+            <div class="field"><label>RUC</label><input id="newBrandRuc" placeholder="20601234567"></div>
+            <div class="field"><label>% Adelanto (0.1 a 1.0)</label><input id="newBrandAdvance" type="number" step="0.05" value="0.50"></div>
+          </div>
+          <div class="grid-2-tight">
+            <div class="field"><label>Color Primario</label><input id="newBrandColor" type="color" value="#1E3A8A" style="height:38px;"></div>
+            <div class="field"><label>Color Acento</label><input id="newBrandAccent" type="color" value="#0284C7" style="height:38px;"></div>
+          </div>
+          <div class="field"><label>Cuenta Bancaria / Yape / Plin</label><input id="newBrandBank" placeholder="BCP Soles 570-99887766-0-01"></div>
+          <div class="grid-2-tight">
+            <div class="field"><label>Primera Sede (Nombre)</label><input id="newSedeName" placeholder="Sede Av. Larco"></div>
+            <div class="field"><label>Dirección</label><input id="newSedeDir" placeholder="Av. Larco 880, Trujillo"></div>
+          </div>
+          <div class="field"><label>Salones (separados por coma)</label><input id="newSedeSalones" placeholder="Salón Principal, Terraza VIP"></div>
+          <button onclick="registrarNuevaMarca()">Registrar Marca y Activar</button>
+          <div id="brandFeedback" style="margin-top:10px;font-size:13px;font-weight:600;"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card">
+            <h2>Agregar Nueva Sede a Marca Activa</h2>
+            <div class="grid-2-tight">
+              <div class="field"><label>ID Sede</label><input id="addSedeId" placeholder="miraflores"></div>
+              <div class="field"><label>Nombre Sede</label><input id="addSedeName" placeholder="Sede Miraflores"></div>
+            </div>
+            <div class="field"><label>Dirección</label><input id="addSedeDir" placeholder="Av. Larco 450"></div>
+            <div class="field"><label>Salones (coma)</label><input id="addSedeSalones" placeholder="Salón Ejecutivo, Terraza"></div>
+            <button class="secondary" onclick="agregarSedeAMarcaActiva()">+ Agregar Sede</button>
+            <div id="sedeFeedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+          </div>
+
+          <div class="card">
+            <h2>Subir Carta Masiva (CSV) a Marca Activa</h2>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+              Columnas: <code>codigo_plato,nombre_plato,categoria,precio_unitario,descripcion,disponible</code>
+            </p>
+            <div class="field">
+              <input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="leerArchivoCsv(event)">
+            </div>
+            <div class="field">
+              <textarea id="csvInput" rows="6">codigo_plato,nombre_plato,categoria,precio_unitario,descripcion,disponible
+PAR-01,Parrilla Familiar 4 Cortes,Paquete Corporativo,78.00,Incluye guarnición y chicha,true
+PAR-02,Bife Angosto + Guarnición + Vino,Paquete Ejecutivo,69.50,Ideal eventos empresariales,true
+PAR-03,Menú Infantil Grill,Infantil,35.00,Hamburguesa artesanal + jugo,true</textarea>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:10px;">
+              <input type="checkbox" id="replaceCartaCheck"> Reemplazar carta existente
+            </label>
+            <button onclick="importarCsvCarta()">Importar Carta CSV vía API</button>
+            <div id="csvFeedback" style="margin-top:10px;font-size:13px;color:var(--brand-primary);font-weight:600;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHAT SUPERVISOR DEEP AGENT -->
+    <section id="tab-chat" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Conversación con Supervisor Deep Agent</h2>
+          <p id="chatThreadInfo" style="font-size:12px;color:var(--muted);margin-top:-4px;"></p>
+          <div id="chatBox" class="chat-box"></div>
+          <div class="chat-input-row">
+            <input id="chatInput" placeholder="Ej. Muéstrame la carta disponible o cotiza 15 cubiertos para el sábado..." onkeydown="if(event.key==='Enter') enviarMensajeChat()">
+            <button onclick="enviarMensajeChat()">Enviar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Estado del Orquestador (`write_todos` &amp; Subagentes)</h2>
+          <div id="chatMetaPanel" style="font-size:13px;color:var(--muted);">
+            Envía un mensaje al Supervisor Deep Agent de la marca activa para visualizar su plan de tareas (`TodoListMiddleware`), subagentes aislados y posibles pausas HITL.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = window.location.origin.startsWith('http') ? '' : 'http://127.0.0.1:8000';
+    const state = {
+      activeBrandId: null,
+      brands: {},
+      carta: [],
+      reservas: [],
+      lastCotizacion: null,
+      lastReserva: null,
+      sessionId: 'web-' + Math.random().toString(36).slice(2, 8),
+    };
+
+    async function apiFetch(path, options = {}) {
+      const resp = await fetch(`${API_BASE}${path}`, {
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options,
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(data.detail || data.mensaje || `HTTP ${resp.status}`);
+      }
+      return data;
+    }
+
+    function setApiStatus(online, text) {
+      const el = document.getElementById('apiStatus');
+      el.className = 'status-pill ' + (online ? 'online' : 'offline');
+      el.textContent = text;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (btn) btn.classList.add('active');
+    }
+
+    async function cargarMarcas(preferBrandId = null) {
+      try {
+        const res = await apiFetch('/api/marcas');
+        setApiStatus(true, 'API Conectada');
+        const list = res.marcas || [];
+        state.brands = {};
+        list.forEach(m => { state.brands[m.marca_id] = m; });
+
+        if (!list.length) {
+          document.getElementById('activeBrandTitle').textContent = 'Sin marcas registradas';
+          document.getElementById('activeBrandMeta').textContent = 'Haz clic en "Cargar Demo" o registra una nueva marca en la pestaña 3.';
+          document.getElementById('brandSelect').innerHTML = '';
+          return;
+        }
+
+        if (preferBrandId && state.brands[preferBrandId]) {
+          state.activeBrandId = preferBrandId;
+        } else if (!state.activeBrandId || !state.brands[state.activeBrandId]) {
+          state.activeBrandId = list[0].marca_id;
+        }
+        await refreshActiveBrandUI();
+      } catch (err) {
+        setApiStatus(false, 'API Desconectada');
+        document.getElementById('activeBrandTitle').textContent = 'API FastAPI no disponible';
+        document.getElementById('activeBrandMeta').textContent = `Inicia el servidor con: uvicorn app_fastapi_multimarca:app --reload --port 8000 (${err.message})`;
+      }
+    }
+
+    async function cargarDemoSeed() {
+      try {
+        await apiFetch('/api/demo/seed', { method: 'POST' });
+        await cargarMarcas('dona-fresia');
+      } catch (err) {
+        alert('Error cargando datos demo: ' + err.message);
+      }
+    }
+
+    async function refreshActiveBrandUI() {
+      const sel = document.getElementById('brandSelect');
+      sel.innerHTML = Object.values(state.brands).map(b =>
+        `<option value="${b.marca_id}" ${b.marca_id === state.activeBrandId ? 'selected' : ''}>${b.nombre_comercial}</option>`
+      ).join('');
+
+      const brand = state.brands[state.activeBrandId];
+      if (!brand) return;
+
+      document.documentElement.style.setProperty('--brand-primary', brand.color_primario || '#7A0C0C');
+      document.documentElement.style.setProperty('--brand-accent', brand.color_acento || '#B45309');
+      document.getElementById('activeBrandTitle').textContent = brand.nombre_comercial;
+      document.getElementById('activeBrandMeta').textContent =
+        `ID: ${brand.marca_id} • RUC ${brand.ruc} • ${brand.moneda} • Adelanto ${Math.round(brand.porcentaje_adelanto_default * 100)}% • ${(brand.sedes || []).length} sede(s)`;
+      document.getElementById('cartaBrandName').textContent = brand.nombre_comercial;
+
+      const sedes = brand.sedes || [];
+      document.getElementById('autoSede').innerHTML = sedes.map(s =>
+        `<option value="${s.sede_id}">${s.nombre_sede} (${s.direccion})</option>`
+      ).join('') || '<option value="">Sin sedes registradas</option>';
+      renderSalones();
+
+      state.lastCotizacion = null;
+      state.lastReserva = null;
+      document.getElementById('hitlControls').innerHTML = '';
+
+      await Promise.all([loadCartaActiva(true), loadReservasActivas()]);
+      updateChatHeader();
+    }
+
+    function renderSalones() {
+      const brand = state.brands[state.activeBrandId];
+      if (!brand) return;
+      const sedeId = document.getElementById('autoSede').value;
+      const sede = (brand.sedes || []).find(s => s.sede_id === sedeId) || (brand.sedes || [])[0];
+      document.getElementById('autoSalon').innerHTML = sede
+        ? sede.salones.map(sl => `<option value="${sl}">${sl}</option>`).join('')
+        : '<option value="">Sin salones</option>';
+      updateChatHeader();
+    }
+
+    async function loadCartaActiva(resetCategories = false) {
+      if (!state.activeBrandId) return;
+      const brand = state.brands[state.activeBrandId];
+      const catEl = document.getElementById('categoriaFilter');
+      const selectedCat = resetCategories ? '' : (catEl.value || '');
+      const qs = selectedCat ? `?categoria=${encodeURIComponent(selectedCat)}` : '';
+      const res = await apiFetch(`/api/marcas/${state.activeBrandId}/carta${qs}`);
+      state.carta = res.platos || [];
+
+      if (resetCategories) {
+        const cats = [...new Set(state.carta.map(p => p.categoria))];
+        catEl.innerHTML = `<option value="">Todas las categorías (${state.carta.length})</option>` +
+          cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+
+      document.getElementById('autoPlato').innerHTML = state.carta.map(p =>
+        `<option value="${p.codigo_plato}">[${p.codigo_plato}] ${p.nombre_plato} — ${brand.moneda} ${Number(p.precio_unitario).toFixed(2)}</option>`
+      ).join('') || '<option value="">Sin platos en la carta</option>';
+
+      document.getElementById('cartaTableBody').innerHTML = state.carta.map(p =>
+        `<tr>
+          <td><code>${p.codigo_plato}</code></td>
+          <td>${p.nombre_plato}${p.descripcion ? `<div style="font-size:11.5px;color:var(--muted);">${p.descripcion}</div>` : ''}</td>
+          <td><span class="badge">${p.categoria}</span></td>
+          <td>${brand.moneda} ${Number(p.precio_unitario).toFixed(2)}</td>
+        </tr>`
+      ).join('') || '<tr><td colspan="4" style="color:var(--muted);">No hay platos cargados para esta marca.</td></tr>';
+    }
+
+    async function loadReservasActivas() {
+      if (!state.activeBrandId) return;
+      const res = await apiFetch(`/api/marcas/${state.activeBrandId}/reservas`);
+      state.reservas = res.reservas || [];
+      document.getElementById('reservasTableBody').innerHTML = state.reservas.map(r =>
+        `<tr>
+          <td>${r.dia_reserva}<br><span style="font-size:11.5px;color:var(--muted);">${r.hora_inicio}–${r.hora_fin}</span></td>
+          <td><strong>${r.sede_nombre}</strong><br><span class="badge">${r.salon}</span></td>
+          <td>${r.nombre_cliente || '-'} (${r.cantidad_comensales || '-'} pax)</td>
+          <td><code>${r.id_cotizacion}</code></td>
+        </tr>`
+      ).join('') || '<tr><td colspan="4" style="color:var(--muted);">Sin reservas registradas todavía.</td></tr>';
+    }
+
+    document.getElementById('brandSelect').addEventListener('change', async (e) => {
+      state.activeBrandId = e.target.value;
+      document.getElementById('csvFeedback').textContent = '';
+      document.getElementById('brandFeedback').textContent = '';
+      document.getElementById('sedeFeedback').textContent = '';
+      await refreshActiveBrandUI();
+    });
+
+    async function verificarDisponibilidad() {
+      if (!state.activeBrandId) return;
+      const out = document.getElementById('autoOutput');
+      try {
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/disponibilidad`, {
+          method: 'POST',
+          body: JSON.stringify({
+            sede_id: document.getElementById('autoSede').value,
+            salon: document.getElementById('autoSalon').value,
+            dia_reserva: document.getElementById('autoFecha').value,
+            hora_inicio: document.getElementById('autoHoraInicio').value,
+            hora_fin: document.getElementById('autoHoraFin').value,
+          }),
+        });
+        out.innerHTML = res.disponible
+          ? `<div class="summary-box ok"><strong>Disponible:</strong> El salón <b>${res.salon}</b> en <code>${res.sede_id}</code> está libre en el horario solicitado (${res.zona_horaria}).</div>`
+          : `<div class="summary-box error"><strong>Horario Ocupado:</strong> Existen ${res.conflictos.length} conflicto(s) en <b>${res.salon}</b> (${res.sede_id}).</div>`;
+      } catch (err) {
+        out.innerHTML = `<div class="summary-box error">${err.message}</div>`;
+      }
+    }
+
+    async function paso1Cotizar() {
+      if (!state.activeBrandId) return;
+      const out = document.getElementById('autoOutput');
+      const hitl = document.getElementById('hitlControls');
+      const codigo = document.getElementById('autoPlato').value;
+      if (!codigo) {
+        out.innerHTML = `<div class="summary-box error">Esta marca aún no tiene platos en su carta. Sube su CSV en la pestaña 3.</div>`;
+        return;
+      }
+      try {
+        const pax = parseInt(document.getElementById('autoPax').value, 10) || 1;
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/cotizaciones`, {
+          method: 'POST',
+          body: JSON.stringify({
+            sede_id: document.getElementById('autoSede').value,
+            nombre_cliente: document.getElementById('autoCliente').value.trim(),
+            documento_identidad: document.getElementById('autoDoc').value.trim(),
+            telefono_contacto: document.getElementById('autoTel').value.trim(),
+            cantidad_comensales: pax,
+            items_solicitados: [{ codigo_plato: codigo, cantidad: pax }],
+            notas_especiales: document.getElementById('autoNotas').value.trim(),
+          }),
+        });
+        const cot = res.cotizacion;
+        state.lastCotizacion = cot;
+        state.lastReserva = null;
+        out.innerHTML = `
+          <div class="summary-box">
+            <strong>Cotización Generada:</strong> <code>${cot.id_cotizacion}</code><br>
+            <strong>Marca:</strong> ${cot.marca_nombre} &bull; <strong>Sede:</strong> ${cot.sede_nombre}<br>
+            <strong>Cliente:</strong> ${cot.nombre_cliente} (${cot.cantidad_comensales} pax)<br>
+            <strong>Subtotal:</strong> ${cot.moneda} ${cot.subtotal_sin_igv.toFixed(2)} &bull;
+            <strong>IGV:</strong> ${cot.moneda} ${cot.igv_monto.toFixed(2)} &bull;
+            <strong>TOTAL:</strong> ${cot.moneda} ${cot.total_cotizacion.toFixed(2)}<br>
+            <strong>Adelanto (${Math.round(cot.porcentaje_adelanto * 100)}%):</strong> ${cot.moneda} ${cot.monto_adelanto.toFixed(2)} &bull;
+            <strong>Saldo:</strong> ${cot.moneda} ${cot.saldo_pendiente.toFixed(2)}
+          </div>
+        `;
+        hitl.innerHTML = `
+          <div class="hitl-card">
+            <strong>Pausa HITL 1 (Aprobación de Cotización):</strong> Confirma para bloquear el salón <b>${document.getElementById('autoSalon').value}</b> el ${document.getElementById('autoFecha').value}.
+            <div class="actions-row">
+              <button onclick="paso2Reservar()">Aprobar HITL 1 y Reservar Salón</button>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<div class="summary-box error">${err.message}</div>`;
+      }
+    }
+
+    async function paso2Reservar() {
+      if (!state.lastCotizacion) return;
+      const hitl = document.getElementById('hitlControls');
+      try {
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/reservas`, {
+          method: 'POST',
+          body: JSON.stringify({
+            id_cotizacion: state.lastCotizacion.id_cotizacion,
+            sede_id: document.getElementById('autoSede').value,
+            salon: document.getElementById('autoSalon').value,
+            dia_reserva: document.getElementById('autoFecha').value,
+            hora_inicio: document.getElementById('autoHoraInicio').value,
+            hora_fin: document.getElementById('autoHoraFin').value,
+          }),
+        });
+        state.lastReserva = res.reserva;
+        await loadReservasActivas();
+        hitl.innerHTML = `
+          <div class="summary-box ok">
+            <strong>HITL 1 Aprobado — Salón Bloqueado:</strong> <code>${res.reserva.calendar_event_id}</code><br>
+            ${res.reserva.sede_nombre} &rarr; ${res.reserva.salon} (${res.reserva.dia_reserva} ${res.reserva.hora_inicio}–${res.reserva.hora_fin})
+          </div>
+          <div class="hitl-card">
+            <strong>Pausa HITL 2 (Validación de Adelanto):</strong> Verifica el abono de <b>${state.lastCotizacion.moneda} ${state.lastCotizacion.monto_adelanto.toFixed(2)}</b> antes de emitir el Contrato PDF oficial.
+            <div class="actions-row">
+              <button class="accent" onclick="paso3EmitirPdf()">Validar HITL 2 y Emitir Contrato PDF</button>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        hitl.innerHTML = `<div class="summary-box error">${err.message}</div>`;
+      }
+    }
+
+    async function paso3EmitirPdf() {
+      if (!state.lastCotizacion) return;
+      const hitl = document.getElementById('hitlControls');
+      try {
+        const idCot = state.lastCotizacion.id_cotizacion;
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/contratos/${idCot}/pdf`, {
+          method: 'POST',
+          body: JSON.stringify({ plazo_horas_adelanto: 24 }),
+        });
+        const downloadUrl = `${API_BASE}/api/contratos/pdf/${state.activeBrandId}/${idCot}`;
+        hitl.innerHTML = `
+          <div class="summary-box ok">
+            <strong>HITL 2 Validado — Contrato PDF Emitido:</strong><br>
+            Marca: <b>${res.marca}</b> &bull; Cotización: <code>${idCot}</code>
+            <div class="actions-row">
+              <a class="btn" href="${downloadUrl}" target="_blank" rel="noopener">Descargar Contrato PDF</a>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        hitl.innerHTML = `<div class="summary-box error">${err.message}</div>`;
+      }
+    }
+
+    async function ejecutarFlujoCompleto() {
+      await paso1Cotizar();
+      if (state.lastCotizacion) {
+        await paso2Reservar();
+        if (state.lastReserva) {
+          await paso3EmitirPdf();
+        }
+      }
+    }
+
+    async function registrarNuevaMarca() {
+      const fb = document.getElementById('brandFeedback');
+      const nombre = document.getElementById('newBrandName').value.trim();
+      if (!nombre) { fb.textContent = 'Ingresa el nombre comercial.'; return; }
+      const rawId = document.getElementById('newBrandId').value.trim() || nombre;
+      const marcaId = rawId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      try {
+        await apiFetch('/api/marcas', {
+          method: 'POST',
+          body: JSON.stringify({
+            marca_id: marcaId,
+            nombre_comercial: nombre,
+            ruc: document.getElementById('newBrandRuc').value.trim() || '20600000001',
+            color_primario: document.getElementById('newBrandColor').value,
+            color_acento: document.getElementById('newBrandAccent').value,
+            porcentaje_adelanto_default: parseFloat(document.getElementById('newBrandAdvance').value) || 0.50,
+            cuenta_bancaria_default: document.getElementById('newBrandBank').value.trim() || 'Cuenta por configurar',
+          }),
+        });
+        const sedeNombre = document.getElementById('newSedeName').value.trim() || 'Sede Principal';
+        const sedeId = sedeNombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sede-principal';
+        const salones = (document.getElementById('newSedeSalones').value || 'Salón Principal')
+          .split(',').map(s => s.trim()).filter(Boolean);
+        await apiFetch(`/api/marcas/${marcaId}/sedes`, {
+          method: 'POST',
+          body: JSON.stringify({
+            sede_id: sedeId,
+            nombre_sede: sedeNombre,
+            direccion: document.getElementById('newSedeDir').value.trim() || 'Dirección por definir',
+            salones,
+            zona_horaria: 'America/Lima',
+          }),
+        });
+        fb.style.color = 'var(--ok)';
+        fb.textContent = `Marca "${nombre}" (${marcaId}) creada y activada en el servidor.`;
+        await cargarMarcas(marcaId);
+      } catch (err) {
+        fb.style.color = 'var(--err)';
+        fb.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function agregarSedeAMarcaActiva() {
+      const fb = document.getElementById('sedeFeedback');
+      if (!state.activeBrandId) return;
+      const sedeNombre = document.getElementById('addSedeName').value.trim();
+      if (!sedeNombre) { fb.textContent = 'Ingresa el nombre de la sede.'; return; }
+      const sedeId = document.getElementById('addSedeId').value.trim() ||
+        sedeNombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const salones = (document.getElementById('addSedeSalones').value || 'Salón Principal')
+        .split(',').map(s => s.trim()).filter(Boolean);
+      try {
+        await apiFetch(`/api/marcas/${state.activeBrandId}/sedes`, {
+          method: 'POST',
+          body: JSON.stringify({
+            sede_id: sedeId,
+            nombre_sede: sedeNombre,
+            direccion: document.getElementById('addSedeDir').value.trim() || 'Por definir',
+            salones,
+          }),
+        });
+        fb.style.color = 'var(--ok)';
+        fb.textContent = `Sede "${sedeNombre}" agregada a ${state.activeBrandId}.`;
+        await cargarMarcas(state.activeBrandId);
+      } catch (err) {
+        fb.style.color = 'var(--err)';
+        fb.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    function leerArchivoCsv(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => { document.getElementById('csvInput').value = e.target.result; };
+      reader.readAsText(file);
+    }
+
+    async function importarCsvCarta() {
+      const fb = document.getElementById('csvFeedback');
+      if (!state.activeBrandId) return;
+      try {
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/carta/importar`, {
+          method: 'POST',
+          body: JSON.stringify({
+            carta_csv: document.getElementById('csvInput').value,
+            reemplazar_carta: document.getElementById('replaceCartaCheck').checked,
+          }),
+        });
+        fb.style.color = 'var(--ok)';
+        fb.textContent = `Se importaron ${res.platos_cargados} platos (total en carta: ${res.total_en_carta}).`;
+        await cargarMarcas(state.activeBrandId);
+      } catch (err) {
+        fb.style.color = 'var(--err)';
+        fb.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    function updateChatHeader() {
+      const sedeId = document.getElementById('autoSede').value || 'general';
+      document.getElementById('chatThreadInfo').textContent = state.activeBrandId
+        ? `thread_id aislado: ${state.activeBrandId}:${sedeId}:${state.sessionId}`
+        : '';
+    }
+
+    function appendChatMsg(role, text) {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = `chat-msg ${role}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function enviarMensajeChat(resumeDecision = null) {
+      if (!state.activeBrandId) return;
+      const input = document.getElementById('chatInput');
+      const mensaje = resumeDecision ? 'Continuar tras decisión HITL' : input.value.trim();
+      if (!mensaje) return;
+      if (!resumeDecision) {
+        appendChatMsg('user', mensaje);
+        input.value = '';
+      }
+      const sedeId = document.getElementById('autoSede').value || 'general';
+      try {
+        const res = await apiFetch(`/api/marcas/${state.activeBrandId}/chat`, {
+          method: 'POST',
+          body: JSON.stringify({
+            mensaje,
+            sede_id: sedeId,
+            session_id: state.sessionId,
+            resume_decision: resumeDecision,
+          }),
+        });
+        appendChatMsg('agent', res.respuesta || '(Sin respuesta)');
+        const todosHtml = (res.todos || []).map(t =>
+          `<li>${typeof t === 'string' ? t : `${t.tarea || t.content || JSON.stringify(t)} [${t.estado || t.status || ''}]`}</li>`
+        ).join('');
+        const hitlHtml = res.hitl_interrupt
+          ? `<div class="hitl-card"><strong>Interrupción HITL detectada:</strong> ${res.hitl_interrupt.join(' | ')}
+              <div class="actions-row">
+                <button onclick='enviarMensajeChat({approved:true})'>Aprobar Acción</button>
+                <button class="secondary" onclick='enviarMensajeChat({approved:false})'>Rechazar</button>
+              </div></div>`
+          : '';
+        document.getElementById('chatMetaPanel').innerHTML = `
+          <div><strong>Thread ID:</strong> <code>${res.thread_id}</code></div>
+          <div><strong>Modo:</strong> <span class="badge">${res.mode}</span> &bull; <strong>Estado:</strong> <span class="badge">${res.status}</span></div>
+          <div><strong>Subagentes:</strong> ${(res.subagents || []).join(', ')}</div>
+          ${todosHtml ? `<div style="margin-top:8px;"><strong>Plan (write_todos):</strong><ul class="todo-list">${todosHtml}</ul></div>` : ''}
+          ${hitlHtml}
+        `;
+      } catch (err) {
+        appendChatMsg('agent', 'Error: ' + err.message);
+      }
+    }
+
+    cargarMarcas();
+  </script>
+</body>
+</html>

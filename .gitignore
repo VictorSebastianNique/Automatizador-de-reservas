@@ -1,0 +1,23 @@
+# Entornos virtuales y caché Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Secretos y credenciales locales
+.env
+service_account.json
+*.pem
+*.key
+
+# Artefactos y estado local de desarrollo
+multimarca_store.json
+contratos_multimarca_pdf/
+
+# Sistema operativo / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

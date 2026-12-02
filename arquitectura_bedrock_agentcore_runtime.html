@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura en Amazon Bedrock AgentCore Runtime — El Mochica de Doña Fresia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Utilitarian engineering explainer · answer-first hero · diagram + component mapping · IBM Plex Sans + IBM Plex Mono · crisp #FFFFFF / #F4F6F8 + Mochica #7A0C0C & AWS Cobalt #1D4ED8 · 0px radius · 1px hairlines · inline SVG architecture diagram */
+    :root {
+      --paper: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #1E293B;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --accent: #7A0C0C;
+      --accent-text: #680909;
+      --accent-2: #1D4ED8;
+      --accent-2-text: #1E3A8A;
+      --band-bg: #F4F6F8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      column-gap: 24px;
+    }
+
+    .col-full { grid-column: 1 / -1; }
+    .measure { max-width: 68ch; }
+
+    h1 {
+      font-size: clamp(32px, 4.2vw, 52px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 18px 0;
+      text-wrap: balance;
+    }
+
+    .deck {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ink2);
+      max-width: 66ch;
+      margin: 0 0 32px 0;
+    }
+
+    .verdict-line {
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--hair);
+      padding: 18px 0;
+      margin-bottom: 56px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .verdict-item strong {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-text);
+      margin-bottom: 4px;
+    }
+
+    .verdict-item span {
+      font-size: 14px;
+      color: var(--ink2);
+    }
+
+    .sec {
+      grid-column: 1 / -1;
+      margin-top: 64px;
+    }
+
+    h2 {
+      font-size: clamp(24px, 2.5vw, 30px);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin: 0 0 18px 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--hair);
+    }
+
+    p {
+      margin: 0 0 16px 0;
+      color: var(--ink2);
+      max-width: 68ch;
+    }
+
+    a {
+      color: var(--accent-2-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13.5px;
+      color: var(--accent-text);
+      background: #F1F5F9;
+      padding: 1px 5px;
+    }
+
+    figure {
+      margin: 28px 0 16px 0;
+      padding: 0;
+    }
+
+    .fig-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 14px 0;
+    }
+
+    figcaption {
+      font-size: 13px;
+      color: var(--mute);
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    svg.arch-diagram {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Tablas abiertas sin bordes de tarjeta */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0 12px 0;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px 12px 0;
+      border-bottom: 1px solid var(--hair);
+      vertical-align: top;
+      font-size: 15px;
+      color: var(--ink2);
+    }
+
+    th {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .split-row {
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      gap: 32px;
+      padding: 20px 0;
+      border-top: 1px solid var(--hair);
+    }
+
+    .split-row:last-child {
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .split-left {
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .split-right {
+      color: var(--ink2);
+      font-size: 15.5px;
+    }
+
+    .band-full {
+      grid-column: 1 / -1;
+      background: var(--band-bg);
+      margin: 56px calc(-1 * clamp(24px, 10.4vw, 112px)) 0;
+      padding: 40px clamp(24px, 10.4vw, 112px);
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .band-full h2 {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    ol.sources {
+      margin: 16px 0 0 0;
+      padding-left: 22px;
+      max-width: 72ch;
+    }
+
+    ol.sources li {
+      margin-bottom: 10px;
+      font-size: 14.5px;
+      color: var(--ink2);
+    }
+
+    @media (max-width: 820px) {
+      .verdict-line { grid-template-columns: 1fr; gap: 14px; }
+      .split-row { grid-template-columns: 1fr; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header class="col-full">
+    <h1>Desplegar el Supervisor Deep Agent en Amazon Bedrock AgentCore Runtime aísla cada reserva en su propia microVM</h1>
+    <p class="deck">
+      Arquitectura de producción en AWS para el sistema multiagente del Restaurante Turístico &ldquo;El Mochica de Doña Fresia&rdquo; (Trujillo, Perú), integrando <code>create_deep_agent</code>, pausas Human-in-the-Loop y el servidor FastMCP sobre infraestructura serverless con sesiones de hasta 8 horas.
+    </p>
+    <div class="verdict-line">
+      <div class="verdict-item">
+        <strong>Aislamiento por sesión</strong>
+        <span>Cada <code>thread_id</code> de cliente ejecuta en una microVM dedicada sin contaminación cruzada.</span>
+      </div>
+      <div class="verdict-item">
+        <strong>Checkpoints HITL sin costo ocioso</strong>
+        <span>Cobro por procesamiento activo; no factura mientras espera aprobación de Proforma o abono del 50 %.</span>
+      </div>
+      <div class="verdict-item">
+        <strong>MCP desacoplado vía Gateway</strong>
+        <span><code>mcp_restaurant_server.py</code> opera como servidor MCP protegido por AgentCore Gateway.</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="sec" style="margin-top: 0;">
+    <figure>
+      <div class="fig-title">La arquitectura separa la orquestación Deep Agent, la memoria de sesión y el servidor MCP dentro de AWS</div>
+      <svg class="arch-diagram" viewBox="0 0 960 660" width="100%" role="img" aria-label="Diagrama de arquitectura de El Mochica de Doña Fresia en Amazon Bedrock AgentCore Runtime">
+        <defs>
+          <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+          </marker>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+          </marker>
+          <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7A0C0C"/>
+          </marker>
+        </defs>
+
+        <!-- CAPA 1: CLIENTES Y CANAL -->
+        <rect x="20" y="16" width="920" height="72" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="36" y="38" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#475569">CAPA 1 · CLIENTES Y CANALES</text>
+        <rect x="36" y="46" width="270" height="32" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+        <text x="171" y="67" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Panel Web Doña Fresia (HTML / Streamlit)</text>
+
+        <rect x="330" y="46" width="260" height="32" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+        <text x="460" y="67" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0F172A">API REST FastAPI (app_fastapi_mcp.py)</text>
+
+        <rect x="614" y="46" width="308" height="32" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
+        <text x="768" y="67" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#1E3A8A">AWS PrivateLink / HTTPS (InvokeAgentRuntime)</text>
+
+        <!-- Flecha Capa 1 -> Capa 2 -->
+        <line x1="460" y1="88" x2="460" y2="118" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow-dark)"/>
+        <text x="472" y="108" font-family="IBM Plex Mono, monospace" font-size="12" fill="#475569">thread_id + payload</text>
+
+        <!-- CAPA 2: AMAZON BEDROCK AGENTCORE RUNTIME -->
+        <rect x="20" y="122" width="920" height="276" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="36" y="146" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1E3A8A">CAPA 2 · AMAZON BEDROCK AGENTCORE RUNTIME (microVM aislada por sesión, hasta 8h)</text>
+
+        <!-- Supervisor Deep Agent -->
+        <rect x="36" y="162" width="584" height="84" fill="#7A0C0C"/>
+        <text x="328" y="187" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Supervisor Deep Agent (create_deep_agent + LangGraph)</text>
+        <text x="328" y="210" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="#FDE68A">TodoListMiddleware (write_todos) · StateBackend (write_file) · SubAgentMiddleware (task)</text>
+        <text x="328" y="231" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#F8FAFC">Prompts: PROMPT_TEMPLATE_SISTEMA_SUPERVISOR + Cadenas LCEL (IntencionReservaSchema)</text>
+
+        <!-- Flechas Supervisor -> 3 Subagentes -->
+        <line x1="130" y1="246" x2="130" y2="278" stroke="#7A0C0C" stroke-width="1.6" marker-end="url(#arrow-red)"/>
+        <line x1="328" y1="246" x2="328" y2="278" stroke="#7A0C0C" stroke-width="1.6" marker-end="url(#arrow-red)"/>
+        <line x1="526" y1="246" x2="526" y2="278" stroke="#7A0C0C" stroke-width="1.6" marker-end="url(#arrow-red)"/>
+
+        <!-- Subagente 1 -->
+        <rect x="36" y="282" width="184" height="100" fill="#F8FAFC" stroke="#7A0C0C" stroke-width="1.5"/>
+        <text x="128" y="304" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#680909">agente_cotizador</text>
+        <text x="128" y="324" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">mode="isolated"</text>
+        <text x="128" y="344" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Proforma 2025 y</text>
+        <text x="128" y="362" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">cálculo id_cotizacion</text>
+
+        <!-- Subagente 2 -->
+        <rect x="236" y="282" width="184" height="100" fill="#F8FAFC" stroke="#7A0C0C" stroke-width="1.5"/>
+        <text x="328" y="304" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#680909">agente_reservas</text>
+        <text x="328" y="324" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">mode="isolated"</text>
+        <rect x="248" y="336" width="160" height="24" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+        <text x="328" y="352" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#92400E">HITL 1: interrupt_on</text>
+        <text x="328" y="374" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Bloqueo Salón Calendar</text>
+
+        <!-- Subagente 3 -->
+        <rect x="436" y="282" width="184" height="100" fill="#F8FAFC" stroke="#7A0C0C" stroke-width="1.5"/>
+        <text x="528" y="304" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#680909">agente_contratos_pdf</text>
+        <text x="528" y="324" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">mode="isolated"</text>
+        <rect x="448" y="336" width="160" height="24" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+        <text x="528" y="352" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#92400E">HITL 2: interrupt_on</text>
+        <text x="528" y="374" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Emisión Contrato PDF</text>
+
+        <!-- Servicios de Soporte AgentCore (Columna Derecha) -->
+        <rect x="644" y="162" width="278" height="64" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <text x="783" y="185" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">AgentCore Memory</text>
+        <text x="783" y="205" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">Checkpoints HITL + historial corto/largo plazo</text>
+
+        <rect x="644" y="238" width="278" height="64" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <text x="783" y="261" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">AgentCore Identity</text>
+        <text x="783" y="281" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">IAM / OAuth delegado por sesión</text>
+
+        <rect x="644" y="314" width="278" height="68" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <text x="783" y="337" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">Observabilidad Dual</text>
+        <text x="783" y="357" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E293B">CloudWatch Traces + LangSmith (7 spans)</text>
+
+        <!-- Flechas Capa 2 -> Capa 3 -->
+        <line x1="328" y1="398" x2="328" y2="430" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+        <text x="340" y="420" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1E3A8A">MCP JSON-RPC / SigV4</text>
+
+        <!-- CAPA 3: AGENTCORE GATEWAY Y SERVIDOR MCP -->
+        <rect x="20" y="434" width="920" height="86" fill="#F4F6F8" stroke="#64748B" stroke-width="1.5"/>
+        <text x="36" y="456" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#334155">CAPA 3 · AGENTCORE GATEWAY Y SERVIDOR MCP EN RUNTIME</text>
+
+        <rect x="36" y="466" width="380" height="40" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <text x="226" y="491" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1E3A8A">Amazon Bedrock AgentCore Gateway (Target MCP)</text>
+
+        <line x1="416" y1="486" x2="466" y2="486" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+        <rect x="470" y="466" width="452" height="40" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <text x="696" y="491" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">FastMCP Server (mcp_restaurant_server.py) en AgentCore Runtime</text>
+
+        <!-- Flechas Capa 3 -> Capa 4 -->
+        <line x1="140" y1="520" x2="140" y2="552" stroke="#1E293B" stroke-width="1.5" marker-end="url(#arrow-dark)"/>
+        <line x1="370" y1="520" x2="370" y2="552" stroke="#1E293B" stroke-width="1.5" marker-end="url(#arrow-dark)"/>
+        <line x1="600" y1="520" x2="600" y2="552" stroke="#1E293B" stroke-width="1.5" marker-end="url(#arrow-dark)"/>
+        <line x1="825" y1="520" x2="825" y2="552" stroke="#1E293B" stroke-width="1.5" marker-end="url(#arrow-dark)"/>
+
+        <!-- CAPA 4: MODELOS Y SISTEMAS EXTERNOS -->
+        <rect x="36" y="556" width="210" height="68" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <text x="141" y="582" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">LLM Fundacional</text>
+        <text x="141" y="603" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Bedrock Converse / Gemini</text>
+
+        <rect x="266" y="556" width="210" height="68" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <text x="371" y="582" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Google Sheets</text>
+        <text x="371" y="603" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Carta_Platos y Proforma 2025</text>
+
+        <rect x="496" y="556" width="210" height="68" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <text x="601" y="582" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Google Calendar</text>
+        <text x="601" y="603" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Salones Trujillo (UTC-5)</text>
+
+        <rect x="726" y="556" width="196" height="68" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <text x="824" y="582" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">ReportLab + S3</text>
+        <text x="824" y="603" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#475569">Contrato Oficial en PDF</text>
+      </svg>
+      <figcaption>
+        Arquitectura objetivo de cuatro capas adaptada a <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html" target="_blank" rel="noopener noreferrer">Amazon Bedrock AgentCore Runtime</a>, <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html" target="_blank" rel="noopener noreferrer">AgentCore Gateway</a> y <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-mcp.html" target="_blank" rel="noopener noreferrer">servidores MCP hospedados en Runtime</a>.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="sec">
+    <h2>Cómo encaja cada pieza actual en Amazon Bedrock AgentCore</h2>
+    <p>
+      El código desarrollado en <code>orquestador_multiagente_langgraph.py</code> y <code>mcp_restaurant_server.py</code> es compatible sin reescritura con <a href="https://aws.amazon.com/blogs/machine-learning/running-deep-research-ai-agents-on-amazon-bedrock-agentcore/" target="_blank" rel="noopener noreferrer">Bedrock AgentCore Runtime</a>, ya que el servicio es agnóstico al framework y está diseñado para ejecutar grafos de LangGraph y Deep Agents en contenedores ligeros.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">Módulo en el Proyecto Local</th>
+          <th style="width: 30%;">Servicio en Bedrock AgentCore</th>
+          <th style="width: 42%;">Beneficio Operativo en Producción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>construir_supervisor_deep_agent()</code> (<code>create_deep_agent</code>)</td>
+          <td><strong>AgentCore Runtime (microVM)</strong></td>
+          <td>Aísla cada conversación de reserva en una microVM dedicada con sesiones de hasta 8 horas.</td>
+        </tr>
+        <tr>
+          <td><code>InMemorySaver()</code> + estado de <code>write_todos</code> y <code>StateBackend</code></td>
+          <td><strong>AgentCore Memory</strong></td>
+          <td>Reemplaza la memoria volátil por persistencia administrada entre turnos y reanudaciones HITL.</td>
+        </tr>
+        <tr>
+          <td><code>mcp_restaurant_server.py</code> (FastMCP)</td>
+          <td><strong>AgentCore Runtime MCP + Gateway</strong></td>
+          <td>Expone las 5 herramientas MCP mediante un punto de entrada único con autenticación SigV4 u OAuth.</td>
+        </tr>
+        <tr>
+          <td><code>interrupt_on</code> (HITL 1 y HITL 2)</td>
+          <td><strong>Runtime Pause + Modelo de Consumo</strong></td>
+          <td>Solo cobra por CPU/memoria activa; no genera costo mientras el cliente o administración aprueban el abono.</td>
+        </tr>
+        <tr>
+          <td>Trazas de <code>LangSmith</code></td>
+          <td><strong>AgentCore Observability + LangSmith</strong></td>
+          <td>Combina métricas de CloudWatch por microVM con trazabilidad detallada de spans, tokens y latencia.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec">
+    <h2>Flujo de ejecución paso a paso en la nube</h2>
+    <div class="split-row">
+      <div class="split-left">1. Invocación de sesión aislada</div>
+      <div class="split-right">
+        El panel web o <code>app_fastapi_mcp.py</code> llama a <code>InvokeAgentRuntime</code> enviando el <code>thread_id</code> del cliente. <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html" target="_blank" rel="noopener noreferrer">AgentCore Runtime</a> asigna una microVM dedicada y carga el contexto previo desde <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-integrate-lang.html" target="_blank" rel="noopener noreferrer">AgentCore Memory</a>.
+      </div>
+    </div>
+    <div class="split-row">
+      <div class="split-left">2. Planificación y delegación Deep Agent</div>
+      <div class="split-right">
+        <code>dona_fresia_supervisor_deep_agent</code> ejecuta <code>write_todos</code> y delega vía <code>task()</code> al subagente aislado <code>agente_cotizador</code>, que consulta la Proforma 2025 en Google Sheets a través de <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html" target="_blank" rel="noopener noreferrer">AgentCore Gateway</a>.
+      </div>
+    </div>
+    <div class="split-row">
+      <div class="split-left">3. Pausas HITL y emisión final</div>
+      <div class="split-right">
+        Antes de <code>registrar_reserva_con_cotizacion</code> (HITL 1) y <code>emitir_pdf_cotizacion_y_contrato</code> (HITL 2), el grafo guarda el checkpoint en memoria y suspende el cómputo hasta recibir la confirmación humana y el voucher del 50 %.
+      </div>
+    </div>
+  </section>
+
+  <section class="band-full">
+    <h2>Fuentes</h2>
+    <ol class="sources">
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html" target="_blank" rel="noopener noreferrer">AWS Documentation — Host agent or tools with Amazon Bedrock AgentCore Runtime</a></li>
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html" target="_blank" rel="noopener noreferrer">AWS Documentation — microVMs and Session Isolation in AgentCore Runtime</a></li>
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-mcp.html" target="_blank" rel="noopener noreferrer">AWS Documentation — Deploy MCP servers in AgentCore Runtime</a></li>
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html" target="_blank" rel="noopener noreferrer">AWS Documentation — Amazon Bedrock AgentCore Gateway</a></li>
+      <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-integrate-lang.html" target="_blank" rel="noopener noreferrer">AWS Documentation — Integrate AgentCore Memory with LangChain or LangGraph</a></li>
+      <li><a href="https://aws.amazon.com/blogs/machine-learning/running-deep-research-ai-agents-on-amazon-bedrock-agentcore/" target="_blank" rel="noopener noreferrer">AWS Machine Learning Blog — Running deep research AI agents on Amazon Bedrock AgentCore</a></li>
+    </ol>
+  </section>
+
+</main>
+</body>
+</html>
