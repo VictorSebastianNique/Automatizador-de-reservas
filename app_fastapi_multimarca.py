@@ -154,10 +154,48 @@ class ChatSupervisorRequest(BaseModel):
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def serve_panel():
     if FRONTEND_HTML_PATH.exists():
-        return HTMLResponse(content=FRONTEND_HTML_PATH.read_text(encoding="utf-8"))
+        return HTMLResponse(
+            content=FRONTEND_HTML_PATH.read_text(encoding="utf-8"),
+            headers={"Cache-Control": "no-cache"},
+        )
     return HTMLResponse(
         content="<h1>Plataforma Multimarca &amp; Multisede</h1><p>Visite <a href='/docs'>/docs</a>.</p>"
     )
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def serve_manifest():
+    manifest_path = STATIC_DIR / "manifest.webmanifest"
+    if not manifest_path.is_file():
+        raise HTTPException(status_code=404, detail="Manifest PWA no encontrado.")
+    return FileResponse(
+        path=str(manifest_path),
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@app.get("/sw.js", include_in_schema=False)
+def serve_service_worker():
+    sw_path = STATIC_DIR / "sw.js"
+    if not sw_path.is_file():
+        raise HTTPException(status_code=404, detail="Service Worker PWA no encontrado.")
+    return FileResponse(
+        path=str(sw_path),
+        media_type="application/javascript",
+        headers={
+            "Service-Worker-Allowed": "/",
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+        },
+    )
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def serve_favicon():
+    fav_path = STATIC_DIR / "favicon.svg"
+    if fav_path.is_file():
+        return FileResponse(path=str(fav_path), media_type="image/svg+xml")
+    raise HTTPException(status_code=404)
 
 
 @app.get("/health", tags=["0. Sistema"])

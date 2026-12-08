@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "ADREDI Solutions — Reservas Multimarca",
+  "short_name": "Adredi",
+  "description": "Plataforma SaaS Multimarca y Multisede para cotizaciones, personalización de cubiertos, reservas de ambientes y contratos PDF.",
+  "lang": "es-PE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#0f172a",
+  "background_color": "#0f172a",
+  "categories": ["business", "food", "productivity"],
+  "icons": [
+    {
+      "src": "/static/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cotizar y Reservar",
+      "short_name": "Cotizar",
+      "url": "/#tab-auto",
+      "icons": [{ "src": "/static/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Agenda de Reservas",
+      "short_name": "Agenda",
+      "url": "/#tab-agenda",
+      "icons": [{ "src": "/static/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
